@@ -1,21 +1,26 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
-import { screens } from './mock/state'
+import { Link, Route, Routes } from 'react-router-dom'
 import { RoomProvider } from './room/RoomProvider'
 import { Admin } from './screens/Admin'
+import { GameBackdrop } from './screens/GameBackdrop'
+import { GameDialog } from './screens/GameDialog'
 import { Home } from './screens/Home'
 import { Lobby } from './screens/Lobby'
 import { Results } from './screens/Results'
 import { Santa } from './screens/Santa'
 import { Solo } from './screens/Solo'
 import { Stage } from './screens/Stage'
+import { LiveVoice } from './voice/LiveVoice'
+import { GameMusic, MusicSwitch } from './voice/GameMusic'
 import './styles.css'
+import './game.css'
 
 export function App() {
-  return <RoomProvider>
-    <main>
-      <header className="show-header">
-        <Link to="/" className="show-brand"><strong>혼나소</strong><span>혼자인 나를 소개하소</span></Link>
-        <span className="show-season">CHRISTMAS / 2026 <b aria-hidden="true">✦</b></span>
+  return <RoomProvider><GameMusic><LiveVoice>
+    <main className="game-shell">
+      <GameBackdrop />
+      <header className="game-toolbar">
+        <Link to="/" className="game-brand">혼나소</Link>
+        <div className="actions"><MusicSwitch /><Link to="/admin">운영</Link></div>
       </header>
       <Santa />
       <Routes>
@@ -25,11 +30,8 @@ export function App() {
         <Route path="/results" element={<Results />} />
         <Route path="/solo" element={<Solo />} />
         <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<section><h1>페이지를 찾을 수 없어요</h1><Link to="/">첫 화면으로</Link></section>} />
+        <Route path="*" element={<GameDialog title="페이지를 찾을 수 없어요"><Link to="/">첫 화면으로</Link></GameDialog>} />
       </Routes>
-      <nav className="show-nav" aria-label="화면 목록">
-        {screens.map(({ path, label }) => <NavLink key={path} to={path} end>{label}</NavLink>)}
-      </nav>
     </main>
-  </RoomProvider>
+  </LiveVoice></GameMusic></RoomProvider>
 }
