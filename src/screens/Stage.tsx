@@ -1,8 +1,9 @@
 import { useRoom } from '../room/RoomProvider'
+import { useRemaining } from '../room/useRemaining'
 import { useAction } from '../room/useAction'
 
 export function Stage() {
-  const { room, self, connected, request } = useRoom()
+  const { room, self, connected, request, receivedAt } = useRoom()
   const action = useAction()
   const stage = room?.stage
   const speaker = room?.participants.find((person) => person.id === stage?.speakerId)
@@ -10,6 +11,9 @@ export function Stage() {
   const calling = room?.phase === 'calling'
   const disabled = !connected || action.busy
   const turn = room?.turn ?? 0
+
+  const speaking = room?.phase === 'speaking'
+  const remaining = useRemaining(speaking ? stage?.endsAt ?? null : null, room?.serverTime ?? 0, receivedAt)
 
   return <section>
     <h1>무대</h1>
@@ -22,6 +26,9 @@ export function Stage() {
     </>}
     {mine && calling && stage?.accepted && !stage.topicRedrawn &&
       <button disabled={disabled} onClick={() => void action.run(() => request('topic:redraw', { turn }))}>주제 다시 뽑기</button>}
+    {speaking && <p>남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</p>}
+    {mine && speaking && <button disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 종료</button>}
+    {room?.santa?.turn === turn && room?.santa?.intent === 'time_warning' && <p role="status">{room.santa.text}</p>}
     {action.error && <p role="alert">{action.error}</p>}
   </section>
 }
