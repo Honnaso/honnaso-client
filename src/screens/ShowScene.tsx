@@ -16,7 +16,6 @@ export function ShowScene({ copy, actions, santa = false, party = false, card = 
   const cast = characters.map(({ id }) => castFor(id))
   const lineup: (ReturnType<typeof castFor> | 'santa')[] = santa ? [cast[0], cast[1], 'santa', cast[2], cast[3], cast[4]] : cast
   return <section className={'show-scene ' + className} data-party={party || undefined}>
-    {party && <div className="show-snow" aria-hidden="true" />}
     <img className="show-logo" src="/honnaso/honnaso-logo-2x.png" alt="" />
     {card ? <div className="farewell-card">{copy}</div> : <div className="show-copy">{copy}</div>}
     <div className="show-lineup" aria-hidden="true" style={{ '--cast-count': lineup.length } as CSSProperties}>
