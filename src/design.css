@@ -778,3 +778,10 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .solo-reaction-float span { animation: reaction-fade 1.2s ease-out forwards; }
 }
+
+/* 왼쪽 위 로고를 2배로: PC에서는 상단 바와 무대 시작 위치도 로고 높이만큼 내린다 */
+@media (min-width: 720px) {
+  .game-shell { --brand-h: clamp(68px, 9.4dvh, 92px); --game-top: calc(var(--brand-h) + 18px); }
+  .game-brand img { height: var(--brand-h); }
+  .game-toolbar { min-height: calc(var(--brand-h) + 14px); }
+}
