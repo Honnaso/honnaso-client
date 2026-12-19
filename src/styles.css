@@ -1,0 +1,12 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #202824;
+  background: #f6f5ef;
+}
+main { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+nav, .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+a { color: #15593f; }
+nav a[aria-current] { font-weight: 700; }
+section { margin-top: 1.5rem; padding: 1.5rem; border-radius: .75rem; background: white; }
+h1 { margin: .5rem 0; }
+.status { color: #555e56; font-size: .875rem; }
