@@ -14,9 +14,10 @@ import { useRemaining } from '../room/useRemaining'
 import { GameDialog } from './GameDialog'
 import { useLiveVoice } from '../voice/LiveVoice'
 import { useAction } from '../room/useAction'
+import { speakKorean } from '../voice/speech'
 
 export function Stage() {
-  const { room, self, connected, request, receivedAt, santaSpeaking } = useRoom()
+  const { room, self, connected, request, receivedAt, santaSpeaking, sound } = useRoom()
   const action = useAction()
   const { speakingId } = useLiveVoice()
   const [chatOpen, setChatOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 720)
@@ -39,6 +40,13 @@ export function Stage() {
     room?.serverTime ?? 0,
     receivedAt,
   )
+  // 라이브 방의 예시(봇) 발표: 혼자 체험과 같이 브라우저 내장 음성으로 원고를 읽는다 (D-23, 시연 모드 DEMO_BOTS)
+  const exampleScript = speaking && speaker?.isExample ? stage?.exampleScript ?? null : null
+  const [exampleSpeaking, setExampleSpeaking] = useState(false)
+  useEffect(() => {
+    setExampleSpeaking(false)
+    if (exampleScript && sound) return speakKorean(exampleScript, 1.2, setExampleSpeaking)
+  }, [exampleScript, sound, turn])
   const [cheer, setCheer] = useState(false)
   const cheerTimer = useRef<number | undefined>(undefined)
   const celebrate = useCallback(() => {
@@ -59,7 +67,7 @@ export function Stage() {
       nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
       clock={speaking || empathy ? stageClock(remaining) : undefined}
       status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
-      active={santaSpeaking ? 'santa' : speakingId ? 'speaker' : 'none'} cheer={cheer} />
+      active={santaSpeaking ? 'santa' : speakingId || exampleSpeaking ? 'speaker' : 'none'} cheer={cheer} />
     <div className="stage-topic">
       {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '운영자가 회차를 시작하면 산타가 발표자를 불러요.' : '아직 발표자가 없어요.'}</p>}
     </div>
@@ -70,6 +78,7 @@ export function Stage() {
     </div>
     <div className="stage-controls">
       <SantaCaption />
+      {exampleScript && <p className="example-script"><strong>예시 발표</strong> {exampleScript}</p>}
       {mine && speaking && <>
         <p>내 발표 중</p>
         <button className="primary-action" disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 끝내기</button>
