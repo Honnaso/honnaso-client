@@ -319,3 +319,13 @@
   .envelope-button[data-opening=true] i { animation: fold-envelope .38s reverse both; }
   .envelope-button[data-opening=true] b { transition: opacity .16s ease-out; }
 }
+
+.round-start {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.round-start p { margin: 0; }

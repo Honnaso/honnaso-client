@@ -8,6 +8,7 @@ import { StopRequest } from './StopRequest'
 import { Reactions } from './Reactions'
 import { Navigate } from 'react-router-dom'
 import { Chat } from './Chat'
+import { RoundStart } from './RoundStart'
 import { Empathy } from './Empathy'
 import { useRoom } from '../room/RoomProvider'
 import { useRemaining } from '../room/useRemaining'
@@ -69,7 +70,7 @@ export function Stage() {
       status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
       active={santaSpeaking ? 'santa' : speakingId || exampleSpeaking ? 'speaker' : 'none'} cheer={cheer} />
     <div className="stage-topic">
-      {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '운영자가 회차를 시작하면 산타가 발표자를 불러요.' : '아직 발표자가 없어요.'}</p>}
+      {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '회차 시작을 기다리고 있어요.' : '아직 발표자가 없어요.'}</p>}
     </div>
     {!chatOpen && <button className="chat-open" type="button" aria-expanded={false} aria-controls="game-chat" onClick={() => setChatOpen(true)}>방청석</button>}
     <div className="game-chat" id="game-chat" hidden={!chatOpen}>
@@ -77,6 +78,8 @@ export function Stage() {
       <Chat />
     </div>
     <div className="stage-controls">
+      <RoundStart />
+      <Empathy key={turn} />
       <SantaCaption />
       {exampleScript && <p className="example-script"><strong>예시 발표</strong> {exampleScript}</p>}
       {mine && speaking && <>
@@ -84,7 +87,6 @@ export function Stage() {
         <button className="primary-action" disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 끝내기</button>
       </>}
       <Reactions onReaction={celebrate} />
-      <Empathy />
       <Encore />
       <StopRequest />
       {action.error && <p role="alert">{action.error}</p>}
