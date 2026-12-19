@@ -1,3 +1,4 @@
+import { SpeechStart } from './SpeechStart'
 import { Encore } from './Encore'
 import { StopRequest } from './StopRequest'
 import { Reactions } from './Reactions'
@@ -27,12 +28,8 @@ export function Stage() {
     {stage?.topic && (calling || room?.phase === 'speaking') && <blockquote>{stage.topic.text}</blockquote>}
     {speaker && <p>{speaker.nickname}{speaker.isExample && ' (예시)'}</p>}
     {!stage && <p>아직 발표자가 없어요.</p>}
-    {mine && calling && !stage?.accepted && <>
-      <button disabled={disabled} onClick={() => void action.run(() => request('call:accept', { turn }))}>수락</button>
-      <button disabled={disabled} onClick={() => void action.run(() => request('call:pass', { turn }))}>패스</button>
-    </>}
-    {mine && calling && stage?.accepted && !stage.topicRedrawn &&
-      <button disabled={disabled} onClick={() => void action.run(() => request('topic:redraw', { turn }))}>주제 다시 뽑기</button>}
+    {mine && calling && stage?.startBy != null &&
+      <SpeechStart key={turn} turn={turn} startBy={stage.startBy} />}
     {speaking && <p>남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</p>}
     {mine && speaking && <button disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 종료</button>}
     <Chat />
