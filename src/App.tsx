@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { screens } from './mock/state'
+import { VoicePreview } from './voice/VoicePreview'
 import './styles.css'
 
 export function App() {
@@ -9,6 +10,7 @@ export function App() {
         {screens.map(({ path, label }) => (
           <NavLink key={path} to={path} end>{label}</NavLink>
         ))}
+        <NavLink to="/voice-preview">음성 실험</NavLink>
       </nav>
       <Routes>
         {screens.map(({ path, title, detail }) => (
@@ -26,6 +28,7 @@ export function App() {
             </section>
           } />
         ))}
+        <Route path="/voice-preview" element={<VoicePreview />} />
         <Route path="*" element={<section><h1>페이지를 찾을 수 없어요</h1><Link to="/">첫 화면으로</Link></section>} />
       </Routes>
     </main>
