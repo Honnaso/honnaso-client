@@ -15,6 +15,7 @@ import './styles.css'
 import './game.css'
 import './design.css'
 import './controls.css'
+import './clay-envelope.css'
 
 export function App() {
   const { pathname } = useLocation()
