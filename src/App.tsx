@@ -5,6 +5,7 @@ import { Admin } from './screens/Admin'
 import { Home } from './screens/Home'
 import { Lobby } from './screens/Lobby'
 import { Stage } from './screens/Stage'
+import { Santa } from './screens/Santa'
 import './styles.css'
 
 export function App() {
@@ -15,6 +16,7 @@ export function App() {
           <NavLink key={path} to={path} end>{label}</NavLink>
         ))}
       </nav>
+      <Santa />
       <Routes>
         <Route path="/lobby" element={<Lobby />} />
         <Route path="/stage" element={<Stage />} />
