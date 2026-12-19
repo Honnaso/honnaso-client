@@ -13,7 +13,7 @@ export function Santa() {
   const speaking = room?.voiceFloor === 'speaker' || room?.phase === 'speaking'
 
   useEffect(() => {
-    if (!sound || !line) return
+    if (!sound || !line || line.intent === 'card_prompt') return
     const key = line.turn + ':' + line.seq
     if (played.current === key) return
     played.current = key
@@ -32,7 +32,7 @@ export function Santa() {
 export function SantaCaption() {
   const { room } = useRoom()
   const line = room?.santa?.turn === room?.turn ? room?.santa : null
-  return line && <aside className="santa-caption" aria-label="산타 자막" aria-live="polite">
+  return line && line.intent !== 'card_prompt' && <aside className="santa-caption" aria-label="산타 자막" aria-live="polite">
     <strong>산타</strong> {line.text}
   </aside>
 }

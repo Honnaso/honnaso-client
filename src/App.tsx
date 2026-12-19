@@ -14,6 +14,7 @@ import { GameMusic, MusicSwitch } from './voice/GameMusic'
 import './styles.css'
 import './game.css'
 import './design.css'
+import './controls.css'
 
 export function App() {
   const { pathname } = useLocation()

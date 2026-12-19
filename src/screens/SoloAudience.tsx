@@ -92,7 +92,7 @@ export function SoloChat({ cue }: { cue: AudienceCue }) {
   </aside>
 }
 
-type Floating = { key: number; emoji: string; x: number }
+type Floating = { key: number; emoji: string; x: number; y: number }
 
 export function SoloReactions({ cue, onReaction }: { cue: AudienceCue; onReaction?: () => void }) {
   const [items, setItems] = useState<Floating[]>([])
@@ -103,7 +103,11 @@ export function SoloReactions({ cue, onReaction }: { cue: AudienceCue; onReactio
 
   const float = (emoji: string) => {
     const key = ++serial.current
-    setItems((previous) => [...previous.slice(-19), { key, emoji, x: Math.round(Math.random() * 80 - 40) }])
+    // 펭귄 머리 쪽에서 떠오른다. 펭귄을 찾지 못하면 화면 가운데에서.
+    const penguin = document.querySelector('.hn-stage figure:nth-child(2) .cast-actor')?.getBoundingClientRect()
+    const x = (penguin ? penguin.left + penguin.width / 2 : window.innerWidth / 2) + Math.round(Math.random() * 80 - 40)
+    const y = penguin ? penguin.top + penguin.height * .3 : window.innerHeight / 2
+    setItems((previous) => [...previous.slice(-19), { key, emoji, x, y }])
   }
 
   // 다른 관객이 보내는 리액션
@@ -128,7 +132,7 @@ export function SoloReactions({ cue, onReaction }: { cue: AudienceCue; onReactio
       {emojis.map(({ id, emoji }) => <button key={id} type="button" aria-label={labels[id]} disabled={cooldown} onClick={() => react(emoji)}>{emoji}</button>)}
     </div>}
     <div className="solo-reaction-float" aria-hidden="true">
-      {items.map(({ key, emoji, x }) => <span key={key} style={{ '--drift': x + 'px' } as CSSProperties}
+      {items.map(({ key, emoji, x, y }) => <span key={key} style={{ left: x, top: y } as CSSProperties}
         onAnimationEnd={() => setItems((previous) => previous.filter((item) => item.key !== key))}>{emoji}</span>)}
     </div>
   </>
