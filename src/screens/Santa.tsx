@@ -9,6 +9,7 @@ export function Santa() {
   const { pathname } = useLocation()
   const played = useRef<string | null>(null)
   const line = pathname === '/solo' || !room || room.santa?.turn !== room.turn ? null : room.santa
+  const lobby = room?.phase === 'lobby'
   const speaking = room?.voiceFloor === 'speaker' || room?.phase === 'speaking'
 
   useEffect(() => {
@@ -20,8 +21,10 @@ export function Santa() {
       if (effectIntents.includes(line.intent)) playCue(line.intent === 'extend' ? 660 : 440)
       return
     }
-    if (!speaking) return speakKorean(line.text, 0.8, setSantaSpeaking)
-  }, [sound, line?.turn, line?.seq, line?.delivery, line?.intent, line?.text, speaking, playCue, setSantaSpeaking])
+    // 대기실(입장 직후) 멘트는 자막만 보여주고, 회차가 시작된 뒤 진행 멘트만 읽는다
+    if (lobby || speaking) return
+    return speakKorean(line.text, 0.9, setSantaSpeaking, 'santa')
+  }, [sound, line?.turn, line?.seq, line?.delivery, line?.intent, line?.text, lobby, speaking, playCue, setSantaSpeaking])
 
   return null
 }

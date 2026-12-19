@@ -691,3 +691,15 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   .game-live .hn-stage figure .cast-actor { bottom: 32px; }
   .game-live .game-chat { grid-row: 1 / -1; }
 }
+/* 첫 화면: 소개 문구도 크리스마스 카드 배경에, 로고는 10% 크게 */
+.game-start .show-logo { height: clamp(132px, 36.3dvh, 407px); max-width: min(94vw, 836px); }
+.game-start .farewell-card {
+  width: min(520px, 90vw);
+  padding: clamp(18px, 2.6dvh, 28px) clamp(36px, 3.6vw, 52px) clamp(18px, 2.6dvh, 26px);
+  gap: clamp(4px, .8dvh, 8px);
+}
+.game-start .farewell-card h1 { font-size: clamp(26px, 2.5vw, 36px); }
+.game-start .farewell-card h1::before { font-size: clamp(28px, 2.8vw, 40px); margin-bottom: 2px; }
+.game-start .farewell-card p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; }
+/* 로고 그림 아래 실제 여백(투명 영역 14.1% + 행 간격)의 절반만큼 카드를 끌어올린다 */
+.game-start .farewell-card { margin-top: calc(-.5 * (clamp(132px, 36.3dvh, 407px) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
