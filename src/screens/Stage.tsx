@@ -5,7 +5,7 @@ import { SpeechStart } from './SpeechStart'
 import { Encore } from './Encore'
 import { StopRequest } from './StopRequest'
 import { Reactions } from './Reactions'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Chat } from './Chat'
 import { RoundStart } from './RoundStart'
 import { Empathy } from './Empathy'
@@ -73,7 +73,11 @@ export function Stage() {
     return () => window.clearTimeout(cheerTimer.current)
   }, [turn])
 
-  if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
+  if (!room || !self) return <GameDialog title="무대">
+    <p role="status">{connected ? '방에 다시 입장해 주세요.' : '무대에 연결하고 있어요. 잠시만 기다려 주세요.'}</p>
+    <Link className="secondary-action" to="/">첫 화면으로</Link>
+  </GameDialog>
+  if (room.phase === 'finale' || room.phase === 'ended') return <Navigate to="/results" replace />
 
   return <section className="live-grid game-live" data-phase={room?.phase}>
     <h1 className="sr-only">무대</h1>

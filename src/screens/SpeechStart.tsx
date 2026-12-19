@@ -44,6 +44,7 @@ export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: n
     const stopWhenHidden = () => { if (document.hidden) session.abort() }
     document.addEventListener('visibilitychange', stopWhenHidden)
     let handedOff = false
+    let requested = false
     try {
       const { track } = await prepareShiftedVoice(session.signal, () => {
         setError('음성 변조가 중단됐어요.')
@@ -55,6 +56,7 @@ export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: n
         // Capture ownership moves to the room before a successful reply can unmount this screen.
         active.current = null
       }
+      requested = true
       const ack = await request('speech:start', { turn })
       if (session.signal.aborted) return
       if (ack.ok) {
@@ -65,7 +67,9 @@ export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: n
         setError(roomError(ack.error))
       }
     } catch {
-      if (!session.signal.aborted) setError('마이크 권한을 확인해 주세요. 음성 변조를 준비하지 못했어요.')
+      if (!session.signal.aborted) setError(requested
+        ? '발표 시작 요청에 응답이 없어요. 서버 연결을 확인해 주세요.'
+        : '마이크 권한을 확인해 주세요. 음성 변조를 준비하지 못했어요.')
     } finally {
       if (!handedOff) {
         discard(session)

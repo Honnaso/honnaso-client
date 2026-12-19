@@ -655,7 +655,25 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   60% { opacity: 1; rotate: 2deg; }
   100% { opacity: 1; translate: 0 0; rotate: -1deg; scale: 1; }
 }
+/* 첫 화면: 소개 문구도 크리스마스 카드 배경에, 로고는 10% 크게 */
+.game-start { --logo-height: clamp(132px, 36.3dvh, 407px); }
+.game-start .show-logo { height: var(--logo-height); max-width: min(94vw, 836px); }
+.game-start .farewell-card {
+  width: min(520px, 90vw);
+  padding: clamp(18px, 2.6dvh, 28px) clamp(36px, 3.6vw, 52px) clamp(18px, 2.6dvh, 26px);
+  gap: clamp(4px, .8dvh, 8px);
+}
+.game-start .farewell-card h1 { font-size: clamp(26px, 2.5vw, 36px); }
+.game-start .farewell-card h1::before { font-size: clamp(28px, 2.8vw, 40px); margin-bottom: 2px; }
+.game-start .farewell-card p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; }
+/* 로고 그림 아래 실제 여백(투명 영역 14.1% + 행 간격)의 절반만큼 카드를 끌어올린다 */
+.game-start .farewell-card { margin-top: calc(-.5 * (var(--logo-height) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
 
+@media (max-width: 560px) {
+  .game-start { --logo-height: clamp(150px, calc(65dvh - 245px), 310px); }
+  .game-start .farewell-card { padding-inline: 26px; }
+  .game-start .farewell-card h1 { font-size: clamp(20px, 5.8vw, 26px); }
+}
 
 /* 상단 메뉴 아래부터 운영 화면을 배치한다. */
 .game-shell:has(.ops-page, .show-ticket) { padding: var(--game-top) var(--game-gap) 18px; }
@@ -663,7 +681,8 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 .game-shell .show-ticket form { width: min(100%, 360px); }
 @media (max-height: 620px) {
   .show-scene { gap: 4px; }
-  .show-scene .show-logo { height: min(16dvh, 100px); }
+  .game-start { --logo-height: min(20dvh, 120px); }
+  .show-ending .show-logo { height: min(16dvh, 100px); }
   .show-scene .show-copy { padding-block: 4px; }
   .show-scene .show-copy h1 { font-size: 22px; }
   .show-scene .farewell-card { padding-block: 20px; gap: 4px; }
@@ -676,6 +695,10 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   .game-live .hn-bubble { font-size: 14px; padding: 4px 8px; }
 }
 @media (max-height: 480px) {
+  .game-start { --logo-height: 16dvh; }
+  .game-start .farewell-card { padding-block: 13px; }
+  .game-start .farewell-card h1 { font-size: 21px; }
+  .game-start .farewell-card p { line-height: 1.25; }
   .show-scene { grid-template-rows: auto auto minmax(52px, 1fr) auto; padding-bottom: 10px; }
   .show-actions .primary-action { min-height: 44px; padding-block: 5px; }
   .game-live .hn-tag, .game-live .hn-clock { padding-block: 2px; }
@@ -691,15 +714,3 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   .game-live .hn-stage figure .cast-actor { bottom: 32px; }
   .game-live .game-chat { grid-row: 1 / -1; }
 }
-/* 첫 화면: 소개 문구도 크리스마스 카드 배경에, 로고는 10% 크게 */
-.game-start .show-logo { height: clamp(132px, 36.3dvh, 407px); max-width: min(94vw, 836px); }
-.game-start .farewell-card {
-  width: min(520px, 90vw);
-  padding: clamp(18px, 2.6dvh, 28px) clamp(36px, 3.6vw, 52px) clamp(18px, 2.6dvh, 26px);
-  gap: clamp(4px, .8dvh, 8px);
-}
-.game-start .farewell-card h1 { font-size: clamp(26px, 2.5vw, 36px); }
-.game-start .farewell-card h1::before { font-size: clamp(28px, 2.8vw, 40px); margin-bottom: 2px; }
-.game-start .farewell-card p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; }
-/* 로고 그림 아래 실제 여백(투명 영역 14.1% + 행 간격)의 절반만큼 카드를 끌어올린다 */
-.game-start .farewell-card { margin-top: calc(-.5 * (clamp(132px, 36.3dvh, 407px) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
