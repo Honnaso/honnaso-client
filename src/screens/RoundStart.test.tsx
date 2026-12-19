@@ -10,10 +10,10 @@ const first = player('first')
 const second = player('second')
 const state = {
   connected: true,
-  self: { ...mockSelf, participantId: first.id, empathyGivenTo: [] as string[] },
+  self: { ...mockSelf, canStartRound: undefined as boolean | undefined, participantId: first.id, empathyGivenTo: [] as string[] },
   room: { ...mockRoom, phase: 'lobby', participants: [first], stage: { speakerId: first.id } },
 }
-vi.mock('../room/RoomProvider', () => ({ useRoom: () => state }))
+vi.mock('../room/RoomProvider', async (original) => ({ ...await original<typeof import('../room/RoomProvider')>(), useRoom: () => state }))
 
 test('two connected human players unlock start only for the earliest connected player', () => {
   const render = () => renderToStaticMarkup(<RoundStart />)
@@ -25,6 +25,12 @@ test('two connected human players unlock start only for the earliest connected p
   expect(render()).toContain('회차 시작하기')
   expect(render()).not.toContain('disabled')
   expect(render()).toContain('나부터 입장 순서대로')
+  state.self.canStartRound = false
+  expect(render()).toMatch(/disabled="">회차 시작하기/)
+  expect(render()).toContain('서버에서 시작 권한을 받지 못했어요')
+  state.self.canStartRound = true
+  expect(render()).not.toContain('disabled')
+  state.self.canStartRound = undefined
   state.self.participantId = second.id
   expect(render()).not.toContain('회차 시작하기')
   expect(render()).toContain('나는 2번째로 발표해요.')
