@@ -1,0 +1,22 @@
+/* Load after game.css and design.css. Existing i = flap, b = stamp. */
+span.envelope {
+  background: transparent url('/honnaso/props/clay-body.png') center/100% 100% no-repeat;
+  border:0; border-radius:0; box-shadow:none; overflow:visible;
+  aspect-ratio:1.55;
+  filter:drop-shadow(0 3px 3px rgb(91 43 10 / 23%));
+}
+.envelope > i {
+  display:block; position:absolute; inset:0.3% auto auto 1.2%; width:97.6%; height:69.4%;
+  clip-path:none; background:transparent url('/honnaso/props/clay-flap.png') center/100% 100% no-repeat;
+  transform-origin:50% 0; filter:drop-shadow(0 2px 1.5px #6b320a52);
+}
+.envelope > b {
+  display:block; position:absolute; top:38.4%; left:35.9%; width:28.2%; aspect-ratio:140/142;
+  background:transparent url('/honnaso/props/clay-seal.png') center/100% 100% no-repeat;
+  border-radius:0; box-shadow:none; filter:drop-shadow(0 1px 1px #5f2c105c);
+}
+.envelope-list > li:only-child .envelope-button .envelope { width:min(100%,154px); }
+.gift-dialog .gift-art:disabled, .gift-dialog .envelope-button[data-opening=true]:disabled { opacity:1; filter:none; }
+@media (prefers-reduced-motion:reduce) {
+  .envelope, .envelope>i, .envelope>b { transition:none!important; animation:none!important; }
+}
