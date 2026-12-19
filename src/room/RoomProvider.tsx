@@ -1,0 +1,120 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { io, type Socket } from 'socket.io-client'
+import { mockMode, serverUrl } from '../config'
+import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode } from '../contract'
+import { mockRoom, mockSelf } from '../mock/state'
+
+type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>
+type Request = <K extends keyof ClientToServerEvents>(
+  event: K, payload: Parameters<ClientToServerEvents[K]>[0],
+) => Promise<Parameters<Parameters<ClientToServerEvents[K]>[1]>[0]>
+
+type RoomContextValue = {
+  room: PublicState | null
+  self: SelfState | null
+  connected: boolean
+  sound: boolean
+  enableSound: () => void
+  join: (payload: JoinRequest) => Promise<Ack<SelfState>>
+  request: Request
+  socket: RoomSocket | null
+}
+
+const RoomContext = createContext<RoomContextValue | null>(null)
+
+export function RoomProvider({ children }: { children: ReactNode }) {
+  const [socket, setSocket] = useState<RoomSocket | null>(null)
+  const [room, setRoom] = useState<PublicState | null>(null)
+  const [self, setSelf] = useState<SelfState | null>(null)
+  const [connected, setConnected] = useState(false)
+  const [sound, setSound] = useState(false)
+  const session = useRef<JoinRequest | null>(null)
+  const clock = useRef<AudioContext | null>(null)
+
+  useEffect(() => {
+    if (mockMode || !serverUrl) return
+    const client: RoomSocket = io(serverUrl, { autoConnect: false })
+    client.on('connect', () => {
+      const previous = session.current
+      if (!previous) {
+        setConnected(true)
+        return
+      }
+      client.timeout(5000).emit('room:join', previous, (error, ack) => {
+        if (error || !ack.ok) {
+          session.current = null
+          setRoom(null)
+          setSelf(null)
+        } else {
+          setSelf(ack.data)
+        }
+        setConnected(client.connected)
+      })
+    })
+    client.on('disconnect', () => {
+      setConnected(false)
+      setRoom(null)
+      setSelf(null)
+    })
+    client.on('room:state', (next) => setRoom((current) => current && current.rev > next.rev ? current : next))
+    client.on('self:state', setSelf)
+    setSocket(client)
+    client.connect()
+    return () => {
+      client.removeAllListeners()
+      client.disconnect()
+    }
+  }, [])
+
+  useEffect(() => () => { void clock.current?.close().catch(() => {}) }, [])
+
+  const request: Request = async (event, payload) => {
+    if (!socket?.connected || !connected) throw new Error('서버에 연결 중이에요.')
+    // Socket.IO's variadic overload cannot infer the payload and ack from a generic event key.
+    const emit = socket.timeout(5000).emitWithAck.bind(socket) as Request
+    return emit(event, payload)
+  }
+
+  async function join(payload: JoinRequest): Promise<Ack<SelfState>> {
+    if (mockMode) {
+      setRoom({ ...mockRoom, serverTime: Date.now(), mode: payload.mode, roomCode: payload.mode === 'live' ? payload.roomCode : null })
+      setSelf(mockSelf)
+      return { ok: true, data: mockSelf }
+    }
+    const ack = await request('room:join', payload)
+    if (ack.ok) {
+      session.current = { ...payload, sessionToken: ack.data.sessionToken }
+      setSelf(ack.data)
+    }
+    return ack
+  }
+
+  function enableSound() {
+    if ('speechSynthesis' in window) window.speechSynthesis.resume()
+    try {
+      clock.current ??= new AudioContext()
+      void clock.current.resume().catch(() => {})
+    } catch {
+      // Captions remain usable when the audio engine is unavailable.
+    }
+    setSound(true)
+  }
+
+  return <RoomContext.Provider value={{ room, self, socket, connected: mockMode || connected, sound, enableSound, join, request }}>{children}</RoomContext.Provider>
+}
+
+export function useRoom() {
+  const value = useContext(RoomContext)
+  if (!value) throw new Error('RoomProvider is required')
+  return value
+}
+
+export function roomError(code: ErrorCode) {
+  if (code === 'invalid_code') return '방 코드를 확인해 주세요.'
+  if (code === 'room_full') return '방이 가득 찼어요.'
+  if (code === 'filtered') return '실명이나 연락처 등 개인정보를 빼 주세요.'
+  if (code === 'queue_full') return '발표 신청이 가득 찼어요.'
+  if (code === 'wrong_phase' || code === 'stale_turn') return '이 요청을 보낼 수 있는 시간이 지났어요.'
+  if (code === 'duplicate') return '이미 보냈어요.'
+  return '요청을 처리할 수 없어요.'
+}
