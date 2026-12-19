@@ -8,10 +8,11 @@ import { Results } from './screens/Results'
 import { Santa } from './screens/Santa'
 import { Solo } from './screens/Solo'
 import { Stage } from './screens/Stage'
+import { LiveVoice } from './voice/LiveVoice'
 import './styles.css'
 
 export function App() {
-  return <RoomProvider>
+  return <RoomProvider><LiveVoice>
     <main>
       <header className="show-header">
         <Link to="/" className="show-brand"><strong>혼나소</strong><span>혼자인 나를 소개하소</span></Link>
@@ -31,5 +32,5 @@ export function App() {
         {screens.map(({ path, label }) => <NavLink key={path} to={path} end>{label}</NavLink>)}
       </nav>
     </main>
-  </RoomProvider>
+  </LiveVoice></RoomProvider>
 }
