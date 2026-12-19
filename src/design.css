@@ -785,3 +785,44 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   .game-brand img { height: var(--brand-h); }
   .game-toolbar { min-height: calc(var(--brand-h) + 14px); }
 }
+
+/* 배경 눈: 무대 그림 위, 모든 캐릭터·화면 요소 뒤 (게임 배경 층 안) */
+.backdrop-snow, .backdrop-snow::before {
+  position: absolute;
+  inset: -100% 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 24px 30px, #fff 0 3.5px, transparent 5px),
+    radial-gradient(circle at 96px 150px, #fff 0 2.5px, transparent 4px),
+    radial-gradient(circle at 168px 64px, #fff 0 4.5px, transparent 6.5px),
+    radial-gradient(circle at 236px 196px, #fff 0 3px, transparent 4.5px),
+    radial-gradient(circle at 300px 104px, #fff 0 4px, transparent 6px),
+    radial-gradient(circle at 352px 236px, #fff 0 2.5px, transparent 4px),
+    radial-gradient(circle at 60px 226px, #fff 0 3px, transparent 4.5px),
+    radial-gradient(circle at 200px 12px, #fff 0 2px, transparent 3.5px);
+  background-size: 380px 260px;
+  opacity: .9;
+  filter: drop-shadow(0 0 3px #ffffffaa);
+}
+.backdrop-snow::before {
+  content: '';
+  inset: 0;
+  background-size: 230px 180px; /* 멀리 있는 작은 눈 */
+  opacity: .5;
+  filter: blur(.6px);
+  scale: .6;
+  transform-origin: top left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop-snow { animation: snow-fall 14s linear infinite; }
+  .backdrop-snow::before { animation: snow-drift 22s linear infinite; }
+}
+@keyframes snow-drift { from { transform: translate(0, -50%); } to { transform: translate(-40px, 0); } }
+
+/* 캐릭터를 화면 요소들보다 앞 층으로 (버튼·팝업·채팅은 그대로 그 위) */
+.show-lineup { position: relative; z-index: 2; }
+.show-scene .farewell-card, .show-scene .show-copy, .show-scene .show-logo { position: relative; z-index: 1; }
+.show-scene .show-actions { position: relative; z-index: 3; }
+.game-live .hn-stage { z-index: 1; }
+.game-live .hn-stage figure { position: relative; z-index: 2; }
+.game-lineup { z-index: 2; }

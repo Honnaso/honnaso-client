@@ -15,8 +15,16 @@ export function GameMusic({ children }: { children: ReactNode }) {
   function play() {
     const element = audio.current
     if (!element) return
-    element.volume = 0.16
+    element.volume = volumeFor()
     void element.play().catch(() => setPlaying(false))
+  }
+
+  // 새 캐롤(평균 약 -15dB)은 기존 음원보다 3배쯤 크다. 평소엔 잘 들리게, 누가 말할 때만 낮춘다.
+  function volumeFor() {
+    if (previewing) return 0
+    if (santaSpeaking || room?.phase === 'speaking') return 0.06
+    if (pathname === '/solo') return 0.18
+    return 0.3
   }
 
   function start() {
@@ -34,12 +42,12 @@ export function GameMusic({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (audio.current) audio.current.volume = previewing ? 0 : santaSpeaking || room?.phase === 'speaking' || pathname === '/solo' ? 0.035 : 0.16
-  }, [previewing, room?.phase, santaSpeaking, pathname, playing])
+    if (audio.current) audio.current.volume = volumeFor()
+  })
 
   return <MusicContext.Provider value={{ start, toggle, playing, setPreviewing }}>
     {children}
-    <audio ref={audio} src="/honnaso/audio/silent-night.mp3" preload="none" loop
+    <audio ref={audio} src="/honnaso/audio/carol-medley.m4a" preload="none" loop
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
   </MusicContext.Provider>
 }
