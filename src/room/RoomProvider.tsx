@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { io, type Socket } from 'socket.io-client'
 import { mockMode, serverUrl } from '../config'
 import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard, VoiceToken } from '../contract'
@@ -30,6 +31,7 @@ type RoomContextValue = {
 const RoomContext = createContext<RoomContextValue | null>(null)
 
 export function RoomProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
   const [socket, setSocket] = useState<RoomSocket | null>(null)
   const [room, setRoom] = useState<PublicState | null>(null)
   const [rewardCards, setRewardCards] = useState<TmiCard[]>([])
@@ -100,6 +102,15 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // 홈으로 돌아가거나 혼자 체험으로 이동할 때 이전 방의 자리와 방장 권한을 반납한다.
+  useEffect(() => {
+    if (!socket || !session.current || (pathname !== '/' && pathname !== '/solo')) return
+    session.current = null
+    entryAfterAck.current = false
+    socket.disconnect()
+    socket.connect()
+  }, [pathname, socket])
+
   useEffect(() => () => { void clock.current?.close().catch(() => {}) }, [])
 
   const request: Request = async (event, payload) => {
@@ -168,7 +179,11 @@ export function useRoom() {
   return value
 }
 
-export function roomError(code: ErrorCode) {
+export function roomError(code: ErrorCode): string {
+  if (code === 'not_joined') return '방 연결이 끊겼어요. 첫 화면에서 다시 입장해 주세요.'
+  if (code === 'rate_limited') return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.'
+  if (code === 'invalid_input') return '요청 형식이 올바르지 않아요. 새로고침 후 다시 시도해 주세요.'
+  if (code === 'not_allowed') return '이 작업을 할 권한이 없어요.'
   if (code === 'invalid_code') return '방 코드를 확인해 주세요.'
   if (code === 'room_full') return '방이 가득 찼어요.'
   if (code === 'filtered') return '실명이나 연락처 등 개인정보를 빼 주세요.'
