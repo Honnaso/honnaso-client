@@ -4,14 +4,15 @@ import { expect, test } from 'vitest'
 import { App } from './App'
 
 test.each([
-  ['/', '혼나소'],
+  ['/', '혼나소 오늘은 내가주인공이소!'],
   ['/lobby', '대기실'],
   ['/stage', '무대'],
   ['/results', '결과'],
   ['/solo', '혼자 체험'],
-  ['/admin', '운영'],
+  ['/admin', '방송 진행실'],
   ['/missing', '페이지를 찾을 수 없어요'],
 ])('renders %s', (path, title) => {
   const html = renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  expect(html).toMatch(new RegExp('<h1[^>]*>' + title + '</h1>'))
+  const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html)?.[1]?.replace(/<[^>]*>/g, '')
+  expect(heading).toBe(title)
 })

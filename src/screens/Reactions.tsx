@@ -4,7 +4,7 @@ import type { Reaction } from '../contract'
 import { useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
 
-export function Reactions() {
+export function Reactions({ onReaction }: { onReaction?: () => void }) {
   const { room, self, socket, connected, request } = useRoom()
   const action = useAction()
   const [items, setItems] = useState<{ key: number; emoji: string }[]>([])
@@ -19,12 +19,13 @@ export function Reactions() {
     function show(event: Reaction) {
       const reaction = emojis.find(({ id }) => id === event.emoji)
       if (!reaction || event.turn !== turn) return
+      onReaction?.()
       const key = ++serial.current
       setItems((previous) => [...previous.slice(-19), { key, emoji: reaction.emoji }])
     }
     socket.on('reaction:show', show)
     return () => { socket.off('reaction:show', show) }
-  }, [socket, turn])
+  }, [socket, turn, onReaction])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 

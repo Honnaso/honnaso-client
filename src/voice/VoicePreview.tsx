@@ -49,11 +49,11 @@ export function VoicePreview() {
   }
 
   return (
-    <section>
-      <h2>음성 미리 듣기</h2>
+    <div className="voice-preview">
+
       <p>변조음은 이 기기에서만 들려요. 하울링을 줄이려면 이어폰을 사용하세요.</p>
-      <button type="button" onClick={phase === 'idle' ? start : stop}>
-        {phase === 'idle' ? '변조음 미리 듣기' : phase === 'starting' ? '취소' : '미리 듣기 중지'}
+      <button className="primary-action" type="button" onClick={phase === 'idle' ? start : stop}>
+        {phase === 'idle' ? '변조 목소리 확인하기' : phase === 'starting' ? '취소' : '미리 듣기 중지'}
       </button>
       <audio ref={player} />
       {phase === 'starting' && <p role="status">마이크와 재생을 준비하고 있어요.</p>}
@@ -62,6 +62,6 @@ export function VoicePreview() {
         <p role="alert">{error} 이 기기에서는 마이크를 쓸 수 없어요. 예시 발표를 보며 공감과 카드를 체험해 보세요.</p>
         <Link to="/solo">혼자 체험하기</Link>
       </>}
-    </section>
+    </div>
   )
 }

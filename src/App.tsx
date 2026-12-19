@@ -13,9 +13,10 @@ import './styles.css'
 export function App() {
   return <RoomProvider>
     <main>
-      <nav aria-label="화면 목록">
-        {screens.map(({ path, label }) => <NavLink key={path} to={path} end>{label}</NavLink>)}
-      </nav>
+      <header className="show-header">
+        <Link to="/" className="show-brand"><strong>혼나소</strong><span>혼자인 나를 소개하소</span></Link>
+        <span className="show-season">CHRISTMAS / 2026 <b aria-hidden="true">✦</b></span>
+      </header>
       <Santa />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -26,6 +27,9 @@ export function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<section><h1>페이지를 찾을 수 없어요</h1><Link to="/">첫 화면으로</Link></section>} />
       </Routes>
+      <nav className="show-nav" aria-label="화면 목록">
+        {screens.map(({ path, label }) => <NavLink key={path} to={path} end>{label}</NavLink>)}
+      </nav>
     </main>
   </RoomProvider>
 }

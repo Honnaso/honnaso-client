@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { castImage } from '../content/cast'
 import { LIMITS, type ChatMessage } from '../contract'
 import { useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
@@ -26,22 +27,24 @@ export function Chat() {
     }
   }, [socket, self?.participantId])
 
-  if (!self) return null
+  if (!self) return <aside className="show-chat"><h2>방청석</h2><p>방에 입장하면 채팅할 수 있어요.</p></aside>
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!text.trim()) return
     if (await action.run(() => request('chat:send', { text: text.trim() }))) setText('')
   }
 
-  return <aside aria-label="채팅">
-    <h2>채팅</h2>
-    <ul role="log">{messages.map((message) => <li key={message.id}><strong>{message.nickname}</strong> {message.text}{host && <button type="button" disabled={moderation.busy || !connected}
+  return <aside className="show-chat" aria-label="채팅">
+    <header><h2>방청석</h2><span>{room?.participants.filter((person) => person.connected && !person.isHost).length ?? 0} / {LIMITS.maxParticipants}</span></header>
+    <ul role="log">{messages.map((message) => <li key={message.id}>
+      <img src={castImage(room?.participants.find(({ id }) => id === message.senderId)?.character)} alt="" />
+      <div><strong>{message.nickname}</strong><p>{message.text}</p></div>{host && <button type="button" disabled={moderation.busy || !connected}
       onClick={() => void moderation.run(() => request('host:command', { type: 'hide_message', messageId: message.id }))}>
       숨기기</button>}</li>)}</ul>
     {moderation.error && <p role="alert">{moderation.error}</p>}
     <form onSubmit={submit}>
-      <label htmlFor="chat-text">메시지</label>
-      <input id="chat-text" value={text} onChange={(event) => setText(event.target.value)} maxLength={LIMITS.chatMaxLength} disabled={action.busy} />
+      <label className="sr-only" htmlFor="chat-text">메시지</label>
+      <input id="chat-text" placeholder="한마디 남기기" value={text} onChange={(event) => setText(event.target.value)} maxLength={LIMITS.chatMaxLength} disabled={action.busy} />
       <button disabled={!connected || !socket || action.busy || !text.trim()}>보내기</button>
       {action.error && <p role="alert">{action.error}</p>}
     </form>

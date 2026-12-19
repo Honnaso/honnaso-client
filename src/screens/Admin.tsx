@@ -28,14 +28,15 @@ export function Admin() {
     }
   }
 
-  return <section>
-    <h1>운영</h1>
+  return <section className={isHost ? 'ops-page' : 'show-ticket'}>
+    <p className={isHost ? 'show-eyebrow' : 'ticket-label'}>운영자 전용</p>
+    <h1>방송 진행실</h1>
     {isHost ? <HostControls /> : <form onSubmit={authenticate}>
       <label htmlFor="operator-room">방 코드</label>
       <input id="operator-room" name="roomCode" required />
       <label htmlFor="operator-key">운영자 키</label>
       <input id="operator-key" name="operatorKey" type="password" autoComplete="off" required />
-      <button disabled={busy || !connected || mockMode}>운영자로 입장</button>
+      <button className="primary-action" disabled={busy || !connected || mockMode}>운영자로 입장</button>
       {mockMode && <p>운영자 인증에는 서버 연결이 필요해요.</p>}
       {error && <p role="alert">{error}</p>}
     </form>}

@@ -1,0 +1,6 @@
+:root{
+ --night:#092d2b; --pine:#12443d; --paper:#fff5df; --ink:#212921;
+ --berry:#b82833; --gold:#ffce65; --mint:#b0e5c6; --line:#dbcdb2;
+ --small:8px; --gap:16px; --pad:24px; --radius:24px; --button:14px;
+ --font:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
