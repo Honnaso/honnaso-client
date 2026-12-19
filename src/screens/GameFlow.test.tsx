@@ -7,7 +7,7 @@ test('the first card requires a personal TMI without a starter or skip action', 
   const html = renderToStaticMarkup(<CardEditor submit={() => true} onSealed={() => {}} />)
   expect(html).toContain('나의 TMI')
   expect(html).toMatch(/<textarea[^>]*required/)
-  expect(html).toMatch(/<button[^>]*disabled[^>]*>카드 전달하기/)
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>카드 봉인하기/)
   expect(html).not.toMatch(/<select|건너뛰기/)
 })
 

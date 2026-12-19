@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { LIMITS } from '../contract'
 
-export function CardEditor({ submit, onSealed, error = '' }: {
+export function CardEditor({ submit, onSealed, onSkip, error = '' }: {
   submit: (text: string) => Promise<boolean> | boolean
   onSealed: () => void
+  /** 혼자 체험에서만 넘긴다. 실시간 방에는 건너뛰기가 없다 */
+  onSkip?: () => void
   error?: string
 }) {
   const [text, setText] = useState('')
@@ -29,15 +31,20 @@ export function CardEditor({ submit, onSealed, error = '' }: {
   </div>
 
   return <form className="card-editor stationery" onSubmit={(event) => void send(event)}>
-    <label htmlFor="card-text">나의 TMI</label>
+    <label className="sr-only" htmlFor="card-text">나의 TMI</label>
     <textarea id="card-text" value={text} maxLength={LIMITS.cardMaxLength} disabled={phase !== 'writing'}
-      placeholder="나만 아는 이야기를 한 줄 적어 보세요."
+      placeholder="사실 저는 크리스마스 케이크를 혼자 한 판 먹어요."
       onChange={(event) => setText(event.target.value)} required />
-    <span className="card-count">{text.length} / {LIMITS.cardMaxLength}</span>
-    <p>실명이나 연락처는 빼 주세요.</p>
-    <button className="primary-action" disabled={phase !== 'writing' || !text.trim()}>
-      {phase === 'sending' ? '전달 중' : '카드 전달하기'}
-    </button>
+    <div className="card-meta">
+      <p>실명이나 연락처는 빼 주세요.</p>
+      <span className="card-count">{text.length} / {LIMITS.cardMaxLength}</span>
+    </div>
+    <div className="card-actions">
+      <button className="primary-action" disabled={phase !== 'writing' || !text.trim()}>
+        {phase === 'sending' ? '봉인 중' : '카드 봉인하기'}
+      </button>
+      {onSkip && <button type="button" className="secondary-action" disabled={phase !== 'writing'} onClick={onSkip}>건너뛰기</button>}
+    </div>
     {error && <p role="alert">{error}</p>}
   </form>
 }

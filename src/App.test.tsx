@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { App } from './App'
 
 test.each([
-  ['/', '혼나소'],
+  ['/', '혼나소 혼자인 나를 소개합니다.'],
   ['/lobby', '대기실'],
   ['/stage', '무대'],
   ['/results', '결과'],

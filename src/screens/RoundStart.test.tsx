@@ -46,11 +46,11 @@ test('only the audience can give empathy during the speech and grace period', ()
   state.self.participantId = first.id
   expect(render()).toBe('')
   state.self.participantId = second.id
-  expect(render()).toContain('공감하기')
+  expect(render()).toContain('♥ 공감해요')
   state.room.phase = 'empathy'
-  expect(render()).toContain('공감하기')
+  expect(render()).toContain('♥ 공감해요')
   state.self.empathyGivenTo = [first.id]
-  expect(render()).toMatch(/disabled="">공감했어요/)
+  expect(render()).toMatch(/disabled="">♥ 공감했어요/)
   state.room.phase = 'calling'
   expect(render()).toBe('')
 })

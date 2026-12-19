@@ -5,6 +5,7 @@ import { GiftBox } from './GiftBox'
 import { SantaCaption } from './Santa'
 import { RewardEnvelopes } from './RewardEnvelopes'
 import { GameDialog } from './GameDialog'
+import { ShowScene } from './ShowScene'
 
 export function Results() {
   const { room } = useRoom()
@@ -18,9 +19,13 @@ function Award() {
   const winner = result?.winners.some(({ id }) => id === self?.participantId)
 
   if (!result) return <GameDialog title="결과"><p>회차가 끝나면 결과가 표시돼요.</p><Link to="/">첫 화면으로</Link></GameDialog>
-  if (step === 'ended' || room?.phase === 'ended') return <GameDialog title="오늘도 혼자서 잘 놀았소!">
-    <Link className="primary-action" to="/">처음으로</Link>
-  </GameDialog>
+  if (step === 'ended' || room?.phase === 'ended') return <ShowScene className="show-ending" santa party card
+    copy={<>
+      <h1>올해도 솔로였지만,<br />꽤 재밌었소!</h1>
+      <p>메리 크리스마스!<br />내년에도 볼 수 있겠죠?</p>
+      <p className="show-sign">— 솔로 선배 산타 드림</p>
+    </>}
+    actions={<Link className="primary-action gold-action" to="/">처음으로</Link>} />
   if (winner && step === 'cards') return <GameDialog title="나만 보는 크리스마스 카드">
     <p>봉투를 하나씩 열어 편지를 확인해 보세요.</p>
     <RewardEnvelopes cards={rewardCards} />

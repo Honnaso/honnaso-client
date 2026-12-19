@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { RoomProvider } from './room/RoomProvider'
 import { Admin } from './screens/Admin'
 import { GameBackdrop } from './screens/GameBackdrop'
@@ -13,25 +13,29 @@ import { LiveVoice } from './voice/LiveVoice'
 import { GameMusic, MusicSwitch } from './voice/GameMusic'
 import './styles.css'
 import './game.css'
+import './design.css'
 
 export function App() {
+  const { pathname } = useLocation()
   return <RoomProvider><GameMusic><LiveVoice>
     <main className="game-shell">
       <GameBackdrop />
       <header className="game-toolbar">
-        <Link to="/" className="game-brand">혼나소</Link>
-        <div className="actions"><MusicSwitch /><Link to="/admin">운영</Link></div>
+        {pathname === '/' ? <span /> : <Link to="/" className="game-brand" aria-label="혼나소 첫 화면"><img src="/honnaso/honnaso-logo-2x.png" alt="혼나소" /></Link>}
+        <div className="actions"><MusicSwitch /></div>
       </header>
       <Santa />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/lobby" element={<Lobby />} />
-        <Route path="/stage" element={<Stage />} />
-        <Route path="/results" element={<Results />} />
-        <Route path="/solo" element={<Solo />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<GameDialog title="페이지를 찾을 수 없어요"><Link to="/">첫 화면으로</Link></GameDialog>} />
-      </Routes>
+      <div className="route-fade" key={pathname}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/lobby" element={<Lobby />} />
+          <Route path="/stage" element={<Stage />} />
+          <Route path="/results" element={<Results />} />
+          <Route path="/solo" element={<Solo />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<GameDialog title="페이지를 찾을 수 없어요"><Link className="primary-action" to="/">첫 화면으로</Link></GameDialog>} />
+        </Routes>
+      </div>
     </main>
   </LiveVoice></GameMusic></RoomProvider>
 }

@@ -26,10 +26,9 @@ export function GameDialog({ title, children, onClose, className = '' }: {
     event.preventDefault()
     onClose?.()
   }}>
-    <div className="game-dialog-bar">
-      <MusicSwitch />
-      {onClose && <button type="button" onClick={onClose} aria-label="닫기">×</button>}
-    </div>
+    {/* 모달이 열리면 상단 바가 비활성화되므로, 같은 자리(우측 상단)에 음악 버튼 하나만 띄운다 */}
+    <div className="dialog-music"><MusicSwitch /></div>
+    {onClose && <button type="button" className="dialog-close" onClick={onClose} aria-label="닫기">×</button>}
     <h1 ref={heading} tabIndex={-1} id={id}>{title}</h1>
     {children}
   </dialog>

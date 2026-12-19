@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HonnasoStage, stageClock } from '../HonnasoStage'
 import { castFor } from '../content/cast'
-import { SantaCaption } from './Santa'
 import { SpeechStart } from './SpeechStart'
 import { Encore } from './Encore'
 import { StopRequest } from './StopRequest'
@@ -68,7 +67,8 @@ export function Stage() {
       nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
       clock={speaking || empathy ? stageClock(remaining) : undefined}
       status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
-      active={santaSpeaking ? 'santa' : speakingId || exampleSpeaking ? 'speaker' : 'none'} cheer={cheer} />
+      active={santaSpeaking ? 'santa' : speakingId || exampleSpeaking ? 'speaker' : 'none'} cheer={cheer}
+      santaLine={room?.santa && room.santa.turn === room.turn ? room.santa.text : null} />
     <div className="stage-topic">
       {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '두 명부터 방장이 회차를 시작할 수 있어요.' : '아직 발표자가 없어요.'}</p>}
     </div>
@@ -79,9 +79,8 @@ export function Stage() {
     </div>
     <div className="stage-controls">
       <RoundStart />
-      <Empathy key={turn} />
-      <SantaCaption />
-      {exampleScript && <p className="example-script"><strong>예시 발표</strong> {exampleScript}</p>}
+      <Empathy key={turn} onSent={celebrate} />
+      {exampleScript && <p className="broadcast-caption example-script"><strong>{speaker?.nickname ?? '예시 발표'}</strong>{exampleScript}</p>}
       {mine && speaking && <>
         <p>내 발표 중</p>
         <button className="primary-action" disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 끝내기</button>
