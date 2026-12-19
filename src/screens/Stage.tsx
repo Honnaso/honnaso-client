@@ -1,3 +1,6 @@
+import { Encore } from './Encore'
+import { StopRequest } from './StopRequest'
+import { Reactions } from './Reactions'
 import { Navigate } from 'react-router-dom'
 import { Chat } from './Chat'
 import { Empathy } from './Empathy'
@@ -33,6 +36,9 @@ export function Stage() {
     {speaking && <p>남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</p>}
     {mine && speaking && <button disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 종료</button>}
     <Chat />
+    <Reactions />
+    <StopRequest />
+    <Encore />
     <Empathy />
     {action.error && <p role="alert">{action.error}</p>}
   </section>
