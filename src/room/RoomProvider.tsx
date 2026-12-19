@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { mockMode, serverUrl } from '../config'
-import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode } from '../contract'
+import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard } from '../contract'
 import { mockRoom, mockSelf } from '../mock/state'
 
 type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>
@@ -12,10 +12,12 @@ type Request = <K extends keyof ClientToServerEvents>(
 type RoomContextValue = {
   room: PublicState | null
   self: SelfState | null
+  rewardCards: TmiCard[]
   receivedAt: number
   connected: boolean
   sound: boolean
   enableSound: () => void
+  playCue: (frequency: number) => void
   join: (payload: JoinRequest) => Promise<Ack<SelfState>>
   request: Request
   socket: RoomSocket | null
@@ -26,6 +28,7 @@ const RoomContext = createContext<RoomContextValue | null>(null)
 export function RoomProvider({ children }: { children: ReactNode }) {
   const [socket, setSocket] = useState<RoomSocket | null>(null)
   const [room, setRoom] = useState<PublicState | null>(null)
+  const [rewardCards, setRewardCards] = useState<TmiCard[]>([])
   const [self, setSelf] = useState<SelfState | null>(null)
   const [receivedAt, setReceivedAt] = useState(0)
   const latestRev = useRef(-1)
@@ -57,6 +60,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     client.on('disconnect', () => {
       latestRev.current = -1
       setConnected(false)
+      setRewardCards([])
       setRoom(null)
       setSelf(null)
     })
@@ -64,9 +68,11 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       if (next.rev <= latestRev.current) return
       latestRev.current = next.rev
       setReceivedAt(Date.now())
+      if (next.phase === 'lobby') setRewardCards([])
       setRoom(next)
     })
     client.on('self:state', setSelf)
+    client.on('reward:cards', ({ cards }) => setRewardCards(cards))
     setSocket(client)
     client.connect()
     return () => {
@@ -111,7 +117,20 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     setSound(true)
   }
 
-  return <RoomContext.Provider value={{ room, self, socket, receivedAt, connected: mockMode || connected, sound, enableSound, join, request }}>{children}</RoomContext.Provider>
+  const playCue = useCallback((frequency: number) => {
+    const context = clock.current
+    if (!context || context.state !== 'running') return
+    const tone = context.createOscillator()
+    const volume = context.createGain()
+    tone.frequency.value = frequency
+    volume.gain.setValueAtTime(0.07, context.currentTime)
+    volume.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.16)
+    tone.connect(volume).connect(context.destination)
+    tone.start()
+    tone.stop(context.currentTime + 0.17)
+  }, [])
+
+  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
 }
 
 export function useRoom() {
