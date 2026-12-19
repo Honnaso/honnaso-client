@@ -1,3 +1,4 @@
+import { StopRequest } from './StopRequest'
 import { Reactions } from './Reactions'
 import { Navigate } from 'react-router-dom'
 import { Chat } from './Chat'
@@ -35,6 +36,7 @@ export function Stage() {
     {mine && speaking && <button disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 종료</button>}
     <Chat />
     <Reactions />
+    <StopRequest />
     <Empathy />
     {action.error && <p role="alert">{action.error}</p>}
   </section>
