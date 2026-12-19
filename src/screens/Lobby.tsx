@@ -43,6 +43,9 @@ export function Lobby() {
     <CastLineup participants={room?.participants} ownId={self?.participantId} />
     <p>목소리를 바꿔도 알아볼 수 있어요. 녹음과 공유는 삼가 주세요.</p>
     <VoicePreview />
+    {self && connected && room?.phase === 'lobby' && <div className="actions">
+      <Link className="primary-action" to="/stage">무대 입장</Link>
+    </div>}
     <SantaCaption />
   </section>
 }

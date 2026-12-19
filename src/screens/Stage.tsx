@@ -59,7 +59,7 @@ export function Stage() {
     <div className="live-main">
       <p className="show-eyebrow">✦　오늘의 주제</p>
       <h1>{stage?.topic?.text ?? '무대'}</h1>
-      {!stage && <p>아직 발표자가 없어요.</p>}
+      {!stage && <p>{room?.phase === 'lobby' ? '운영자가 회차를 시작하면 산타가 발표자를 불러요.' : '아직 발표자가 없어요.'}</p>}
       <HonnasoStage cast={castFor(speaker?.character)}
         nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
         clock={speaking || empathy ? stageClock(remaining) : undefined}
