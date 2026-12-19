@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router-dom'
 import characters from '../content/characters.json'
 import { useRoom } from '../room/RoomProvider'
+import { VoicePreview } from '../voice/VoicePreview'
 import { useAction } from '../room/useAction'
 
 export function Lobby() {
@@ -20,6 +21,6 @@ export function Lobby() {
       {queued ? '발표 신청 완료' : '발표 신청'}
     </button>}
     {action.error && <p role="alert">{action.error}</p>}
-    <p>변조음 미리 듣기 준비 중</p>
+    <VoicePreview />
   </section>
 }
