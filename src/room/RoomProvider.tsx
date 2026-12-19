@@ -83,7 +83,9 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
     const ack = await request('room:join', payload)
     if (ack.ok) {
-      session.current = { ...payload, sessionToken: ack.data.sessionToken }
+      session.current = payload.mode === 'live'
+        ? { mode: 'live', roomCode: payload.roomCode, sessionToken: ack.data.sessionToken }
+        : { mode: 'solo', sessionToken: ack.data.sessionToken }
       setSelf(ack.data)
     }
     return ack
