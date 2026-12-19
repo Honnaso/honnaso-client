@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { mockMode, serverUrl } from '../config'
-import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard } from '../contract'
+import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard, VoiceToken } from '../contract'
 import { mockRoom, mockSelf } from '../mock/state'
 
 type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>
@@ -16,6 +16,7 @@ type RoomContextValue = {
   receivedAt: number
   connected: boolean
   sound: boolean
+  voiceToken: VoiceToken | null
   santaSpeaking: boolean
   setSantaSpeaking: (speaking: boolean) => void
   enteredDuringRound: boolean
@@ -36,6 +37,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const [receivedAt, setReceivedAt] = useState(0)
   const latestRev = useRef(-1)
   const [connected, setConnected] = useState(false)
+  const [voiceToken, setVoiceToken] = useState<VoiceToken | null>(null)
   const [sound, setSound] = useState(false)
   const [santaSpeaking, setSantaSpeaking] = useState(false)
   const [enteredDuringRound, setEnteredDuringRound] = useState(false)
@@ -67,6 +69,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     client.on('disconnect', () => {
       latestRev.current = -1
       setConnected(false)
+      setVoiceToken(null)
       setRewardCards([])
       setRoom(null)
       setSelf(null)
@@ -85,6 +88,9 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       setRoom(next)
     })
     client.on('self:state', setSelf)
+    client.on('voice:token', (next) => {
+      setVoiceToken((previous) => previous && previous.turn > next.turn ? previous : next)
+    })
     client.on('reward:cards', ({ cards }) => setRewardCards(cards))
     setSocket(client)
     client.connect()
@@ -153,7 +159,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     tone.stop(context.currentTime + 0.17)
   }, [])
 
-  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, santaSpeaking, setSantaSpeaking, enteredDuringRound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
+  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, voiceToken, santaSpeaking, setSantaSpeaking, enteredDuringRound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
 }
 
 export function useRoom() {
