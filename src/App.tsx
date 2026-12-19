@@ -3,6 +3,7 @@ import { screens } from './mock/state'
 import { RoomProvider } from './room/RoomProvider'
 import { Admin } from './screens/Admin'
 import { Home } from './screens/Home'
+import { Lobby } from './screens/Lobby'
 import { Stage } from './screens/Stage'
 import './styles.css'
 
@@ -15,10 +16,11 @@ export function App() {
         ))}
       </nav>
       <Routes>
+        <Route path="/lobby" element={<Lobby />} />
         <Route path="/stage" element={<Stage />} />
         <Route path="/" element={<Home />} />
         <Route path="/admin" element={<Admin />} />
-        {screens.filter(({ path }) => path !== '/' && path !== '/admin' && path !== '/stage').map(({ path, title, detail }) => (
+        {screens.filter(({ path }) => path !== '/' && path !== '/admin' && path !== '/stage' && path !== '/lobby').map(({ path, title, detail }) => (
           <Route key={path} path={path} element={
             <section aria-labelledby="screen-title">
               <p className="status">개발용 예시 화면</p>
