@@ -714,3 +714,67 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   .game-live .hn-stage figure .cast-actor { bottom: 32px; }
   .game-live .game-chat { grid-row: 1 / -1; }
 }
+
+/* 첫 화면: 캐릭터를 가운데로 모아 빈틈을 원래의 절반으로 (겹칠 때는 가운데가 앞) */
+.game-start .show-lineup { display: flex; justify-content: center; align-items: flex-end; }
+.game-start .show-lineup .cast-actor {
+  /* 원래 한 칸(20cqw) 간격에서 캐릭터 몸(그림 폭의 약 64%) 사이 빈틈을 절반으로 줄인다 */
+  --w: min(100cqh, 20cqw);
+  flex: none;
+  width: var(--w);
+  margin-inline: calc(5cqw - var(--w) * .34);
+}
+.game-start .show-lineup .cast-actor:nth-child(1),
+.game-start .show-lineup .cast-actor:nth-child(5) { z-index: 1; }
+.game-start .show-lineup .cast-actor:nth-child(2),
+.game-start .show-lineup .cast-actor:nth-child(4) { z-index: 2; }
+.game-start .show-lineup .cast-actor:nth-child(3) { z-index: 3; }
+
+/* 첫 화면·엔딩 카드의 'Merry Christmas'는 흰 엠보싱 대신 잘 보이는 초록 */
+.farewell-card h1::before {
+  color: #1f6b47;
+  text-shadow: 0 1px 0 #ffffffcc, 0 2px 4px #0d3a2533;
+}
+
+/* 혼자 체험 방청석: 채팅 칸 배치는 실시간 무대와 같은 그리드(.game-live)를 따른다 */
+.solo-chat li[data-mine] strong { color: var(--card-red, #a42b36); }
+.solo-chat li[data-mine] p { font-weight: 700; }
+
+/* 혼자 체험 이모지 리액션 */
+.solo-emoji {
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #092d2bcc;
+  box-shadow: 0 6px 18px #05141355;
+}
+.solo-emoji button {
+  min-height: 44px;
+  padding: 0 .45em;
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1;
+  transition: transform .12s ease-out;
+}
+.solo-emoji button:hover:not(:disabled) { transform: translateY(-3px) scale(1.15); }
+.solo-emoji button:active:not(:disabled) { transform: scale(.92); }
+.solo-emoji button:disabled { opacity: .55; }
+.solo-reaction-float { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.solo-reaction-float span {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 44px;
+  filter: drop-shadow(0 3px 4px #05141366);
+  animation: solo-float 2.2s ease-out forwards;
+}
+@keyframes solo-float {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  12% { opacity: 1; transform: translateY(-20px) scale(1.15); }
+  65% { opacity: 1; transform: translateY(-130px) scale(1); }
+  100% { opacity: 0; transform: translateY(-200px) scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solo-reaction-float span { animation: reaction-fade 1.2s ease-out forwards; }
+}
