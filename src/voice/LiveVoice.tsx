@@ -16,6 +16,7 @@ type Connection = { room: Room; token: VoiceToken; microphone: Track.Source }
 type Inbound = { track: RemoteTrack; participantId: string }
 
 const VoiceContext = createContext<{
+  speakingId: string | null
   hold: (turn: number, track: MediaStreamTrack, controller: AbortController) => void
   confirm: (controller: AbortController) => void
   discard: (controller: AbortController) => void
@@ -25,6 +26,7 @@ export function LiveVoice({ children }: { children: ReactNode }) {
   const { room, self, voiceToken, connected, sound, request } = useRoom()
   const onStage = useLocation().pathname === '/stage'
   const [connection, setConnection] = useState<Connection | null>(null)
+  const [activeSpeakers, setActiveSpeakers] = useState<string[]>([])
   const [inbound, setInbound] = useState<Inbound[]>([])
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [confirmed, setConfirmed] = useState<AbortController | null>(null)
@@ -109,6 +111,7 @@ export function LiveVoice({ children }: { children: ReactNode }) {
     let transport: Room | undefined
     let cancelled = false
     setInbound([])
+    setActiveSpeakers([])
     setNeedsPlayback(false)
 
     const lost = () => {
@@ -121,6 +124,9 @@ export function LiveVoice({ children }: { children: ReactNode }) {
         if (cancelled) return
         const liveKitRoom = new LiveKitRoom()
         transport = liveKitRoom
+        liveKitRoom.on(RoomEvent.ActiveSpeakersChanged, (participants) => {
+          if (!cancelled) setActiveSpeakers(participants.filter(({ isSpeaking }) => isSpeaking).map(({ identity }) => identity))
+        })
         liveKitRoom.on(RoomEvent.Reconnecting, lost)
         liveKitRoom.on(RoomEvent.Disconnected, lost)
         liveKitRoom.on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
@@ -179,13 +185,19 @@ export function LiveVoice({ children }: { children: ReactNode }) {
     ? inbound.filter(({ participantId }) => participantId === room.stage?.speakerId && participantId !== self?.participantId)
     : []
 
-  return <VoiceContext.Provider value={{ hold, confirm, discard }}>
+  const stageSpeaker = room?.stage?.speakerId
+  const speakingId = onStage && room?.voiceFloor === 'speaker' && room.phase === 'speaking' && stageSpeaker
+    && connection?.token === voiceToken && activeSpeakers.includes(stageSpeaker)
+    && (stageSpeaker === self?.participantId || (audible.length > 0 && !needsPlayback))
+    ? stageSpeaker : null
+
+  return <VoiceContext.Provider value={{ speakingId, hold, confirm, discard }}>
     {children}
     {audible.map(({ track }) => <ReceivedAudio key={track.sid} track={track} onBlocked={setNeedsPlayback} />)}
-    {audible.length > 0 && needsPlayback && <button type="button" onClick={() => {
+    {audible.length > 0 && needsPlayback && <button className="voice-playback-action" type="button" onClick={() => {
       void connection?.room.startAudio().then(() => setNeedsPlayback(false)).catch(() => {})
     }}>발표 음성 듣기</button>}
-    {onStage && message && <p role="alert">{message}</p>}
+    {onStage && message && <p className="voice-stage-error" role="alert">{message}</p>}
   </VoiceContext.Provider>
 }
 

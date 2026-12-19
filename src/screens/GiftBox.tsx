@@ -1,6 +1,23 @@
+import { useEffect, useState } from 'react'
+
 export function GiftBox({ open }: { open: () => void }) {
-  return <div className="gift-box">
-    <img src="/honnaso/props/gift.png" alt="" />
-    <button type="button" className="primary-action" onClick={open}>선물 열기</button>
+  const [opening, setOpening] = useState(false)
+
+  useEffect(() => {
+    if (!opening) return
+    const timer = window.setTimeout(open, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 850)
+    return () => window.clearTimeout(timer)
+  }, [opening, open])
+
+  return <div className="gift-scene" data-opening={opening}>
+    <div className="gift-art" aria-hidden="true">
+      <span className="gift-base" />
+      <span className="envelope gift-letter first"><i /><b /></span>
+      <span className="envelope gift-letter second"><i /><b /></span>
+      <span className="gift-lid" />
+    </div>
+    <button type="button" className="primary-action" disabled={opening} onClick={() => setOpening(true)}>
+      {opening ? '선물 여는 중' : '선물 열기'}
+    </button>
   </div>
 }

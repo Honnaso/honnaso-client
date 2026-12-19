@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
+import { useGameMusic } from './GameMusic'
 import { startVoicePreview } from './preview'
 
 export function VoicePreview() {
+  const { setPreviewing } = useGameMusic()
   const player = useRef<HTMLAudioElement>(null)
   const session = useRef<AbortController | null>(null)
   const [phase, setPhase] = useState<'idle' | 'starting' | 'playing'>('idle')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    setPreviewing(phase !== 'idle')
+    return () => setPreviewing(false)
+  }, [phase, setPreviewing])
 
   function stop() {
     session.current?.abort()
@@ -52,8 +59,8 @@ export function VoicePreview() {
     <div className="voice-preview">
 
       <p>변조음은 이 기기에서만 들려요. 하울링을 줄이려면 이어폰을 사용하세요.</p>
-      <button className="primary-action" type="button" onClick={phase === 'idle' ? start : stop}>
-        {phase === 'idle' ? '변조 목소리 확인하기' : phase === 'starting' ? '취소' : '미리 듣기 중지'}
+      <button className="secondary-action" type="button" onClick={phase === 'idle' ? start : stop}>
+        {phase === 'idle' ? '음성 테스트' : phase === 'starting' ? '취소' : '미리 듣기 중지'}
       </button>
       <audio ref={player} />
       {phase === 'starting' && <p role="status">마이크와 재생을 준비하고 있어요.</p>}

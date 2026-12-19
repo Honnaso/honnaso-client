@@ -11,11 +11,20 @@ import { Chat } from './Chat'
 import { Empathy } from './Empathy'
 import { useRoom } from '../room/RoomProvider'
 import { useRemaining } from '../room/useRemaining'
+import { GameDialog } from './GameDialog'
+import { useLiveVoice } from '../voice/LiveVoice'
 import { useAction } from '../room/useAction'
 
 export function Stage() {
   const { room, self, connected, request, receivedAt, santaSpeaking } = useRoom()
   const action = useAction()
+  const { speakingId } = useLiveVoice()
+  const [chatOpen, setChatOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 720)
+  const [greeting, setGreeting] = useState(true)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setGreeting(false), 2600)
+    return () => window.clearTimeout(timer)
+  }, [])
   const stage = room?.stage
   const speaker = room?.participants.find((person) => person.id === stage?.speakerId)
   const mine = Boolean(stage && self?.participantId === stage.speakerId)
@@ -44,40 +53,37 @@ export function Stage() {
 
   if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
 
-  if (mine && calling && stage?.startBy != null) return <section className="show-ticket">
-    <p className="ticket-label">03 / YOUR TURN</p>
-    <h1>{speaker?.nickname ?? '발표자'} 씨, 나오세요!</h1>
-    <p>호명 후 30초 안에 시작하지 않으면 다음 사람으로 넘어가요.</p>
-    <div className="call-scene">
-      <img src="/honnaso/cast/santa.png" alt="" />
+  return <section className="live-grid game-live">
+    <h1 className="sr-only">무대</h1>
+    <HonnasoStage cast={castFor(speaker?.character)}
+      nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
+      clock={speaking || empathy ? stageClock(remaining) : undefined}
+      status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
+      active={santaSpeaking ? 'santa' : speakingId ? 'speaker' : 'none'} cheer={cheer} />
+    <div className="stage-topic">
+      {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '운영자가 회차를 시작하면 산타가 발표자를 불러요.' : '아직 발표자가 없어요.'}</p>}
+    </div>
+    {!chatOpen && <button className="chat-open" type="button" aria-expanded={false} aria-controls="game-chat" onClick={() => setChatOpen(true)}>방청석</button>}
+    <div className="game-chat" id="game-chat" hidden={!chatOpen}>
+      <button className="chat-close" type="button" aria-label="방청석 닫기" aria-controls="game-chat" onClick={() => setChatOpen(false)}>×</button>
+      <Chat />
+    </div>
+    <div className="stage-controls">
+      <SantaCaption />
+      {mine && speaking && <>
+        <p>내 발표 중</p>
+        <button className="primary-action" disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 끝내기</button>
+      </>}
+      <Reactions onReaction={celebrate} />
+      <Empathy />
+      <Encore />
+      <StopRequest />
+      {action.error && <p role="alert">{action.error}</p>}
+    </div>
+    {self && greeting && !mine && <p className="game-greeting" role="status">반가워요!</p>}
+    {mine && calling && stage?.startBy != null && <GameDialog title="내 차례예요. 주제 뽑기">
+      {speaker && <p>{speaker.nickname} 님, 준비되면 발표를 시작하세요.</p>}
       <SpeechStart key={turn} turn={turn} startBy={stage.startBy} topic={stage.topic?.text} />
-    </div>
-    <SantaCaption />
-  </section>
-
-  return <section className="live-grid">
-    <div className="live-main">
-      <p className="show-eyebrow">✦　오늘의 주제</p>
-      <h1>{stage?.topic?.text ?? '무대'}</h1>
-      {!stage && <p>{room?.phase === 'lobby' ? '운영자가 회차를 시작하면 산타가 발표자를 불러요.' : '아직 발표자가 없어요.'}</p>}
-      <HonnasoStage cast={castFor(speaker?.character)}
-        nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
-        clock={speaking || empathy ? stageClock(remaining) : undefined}
-        status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
-        active={santaSpeaking ? 'santa' : 'none'} cheer={cheer} />
-      <div className="stage-controls">
-        <SantaCaption />
-        {mine && speaking && <>
-          <p>내 발표 중</p>
-          <button className="primary-action" disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 끝내기</button>
-        </>}
-        <Reactions onReaction={celebrate} />
-        <Empathy />
-        <Encore />
-        <StopRequest />
-        {action.error && <p role="alert">{action.error}</p>}
-      </div>
-    </div>
-    <Chat />
+    </GameDialog>}
   </section>
 }

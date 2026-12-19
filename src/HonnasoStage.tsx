@@ -1,4 +1,5 @@
 import type { Cast } from './content/cast'
+import { CastActor } from './screens/CastActor'
 import './HonnasoStage.css'
 
 type StageProps = {
@@ -12,11 +13,11 @@ type StageProps = {
 
 export function HonnasoStage({ cast, nickname, clock, status, active, cheer }: StageProps) {
   return <div className="hn-stage">
-    <figure data-motion={active === 'santa' ? 'talk' : 'idle'}>
-      <img src="/honnaso/cast/santa.png" alt="" /><figcaption>산타 MC</figcaption>
+    <figure>
+      <CastActor character="santa" talking={active === 'santa'} /><figcaption>산타 MC</figcaption>
     </figure>
-    <figure key={cast} data-motion={active === 'speaker' ? 'talk' : cheer ? 'cheer' : 'idle'}>
-      <img src={'/honnaso/cast/' + cast + '.png'} alt="" /><figcaption title={nickname}>{nickname}</figcaption>
+    <figure key={cast}>
+      <CastActor character={cast} talking={active === 'speaker'} cheering={cheer} /><figcaption title={nickname}>{nickname}</figcaption>
     </figure>
     <span className="hn-tag">{status}</span>
     {clock && <span className="hn-clock" role="timer" aria-label="남은 시간">{clock}</span>}
