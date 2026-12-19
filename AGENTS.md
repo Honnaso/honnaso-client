@@ -27,6 +27,7 @@
 ## 폴더 구조
 - `src/main.tsx`는 앱 진입점이다.
 - `src/App.tsx`와 `src/styles.css`는 화면 라우트와 공통 스타일을 담는다.
+- `src/voice/`는 로컬 음성 변조와 미리 듣기를 담는다.
 - `src/mock/`은 서버 계약이 나오기 전 사용하는 화면용 가짜 상태를 담는다.
 - `src/config.ts`는 클라이언트 환경 변수 설정을 담는다.
 - `src/contract.ts`는 서버 계약 PR 머지 후 복사할 위치다.
