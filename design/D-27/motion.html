@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>혼나소 | 무대 모션</title>
+<link rel="stylesheet" href="src/HonnasoStage.css">
+<style>.hn-stage{--hn-bg:url("public/honnaso/scene/stage.png")}body{background:#092d2b;color:#fff5df;font:18px system-ui;margin:4vh auto;width:min(95vw,1050px)}button,select{font:inherit;font-weight:bold;border:0;border-radius:14px;padding:12px 17px;margin:4px;background:#fff5df;color:#212921}button[aria-pressed=true]{background:#ffce65}nav{margin:18px 0}h1{font-size:27px}</style>
+<h1>혼나소　·　무대 모션 리허설</h1>
+<div class="hn-stage"><figure><img src="public/honnaso/cast/santa.png" alt=""><figcaption>산타 MC</figcaption></figure><figure><img src="public/honnaso/cast/cat.png" alt=""><figcaption>고양이 7호</figcaption></figure><span class="hn-tag">● ON AIR</span><span class="hn-clock">04:52</span></div>
+<nav><select aria-label="발표자"><option value="cat">고양이 7호</option><option value="penguin">펭귄 23호</option><option value="rabbit">토끼 12호</option><option value="bear">곰 8호</option><option value="reindeer">순록 25호</option></select>
+<button>대기</button><button>산타 호명</button><button>발표 중</button><button>환호</button></nav>
+<p>캐릭터와 동작을 골라 보세요. 소리와 마이크를 사용하지 않아요.</p>
+<script>
+const [mc,actor]=document.querySelectorAll('figure'), buttons=document.querySelectorAll('button'), pick=document.querySelector('select')
+let timeout
+function play(i){
+ clearTimeout(timeout)
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ mc.dataset.motion=i===1?'talk':'idle'
+ actor.dataset.motion=i===2?'talk':i===3?'cheer':'idle'
+ if(i===3)timeout=setTimeout(()=>play(0),490)
+}
+pick.onchange=()=>{actor.firstElementChild.src='public/honnaso/cast/'+pick.value+'.png';actor.lastElementChild.textContent=pick.selectedOptions[0].textContent}
+buttons.forEach((b,i)=>b.onclick=()=>play(i))
+play(2)
+</script></html>
