@@ -50,7 +50,7 @@ export function Solo() {
     }
     let fallback = window.setTimeout(next, 2400 + current.text.length * 95)
     let started = false
-    const stop = sound ? speakKorean(current.text.replace(/\n/g, ' '), pitch[current.who], (on) => {
+    const stop = sound ? speakKorean(current.text, pitch[current.who], (on) => {
       if (done) return
       setTalking(on ? current.who : null)
       if (on && !started) {
@@ -58,7 +58,7 @@ export function Solo() {
         window.clearTimeout(fallback)
         fallback = window.setTimeout(next, 6000 + current.text.length * 250)
       } else if (!on && started) window.setTimeout(next, 650)
-    }) : undefined
+    }, current.who === 'santa' ? 'santa' : 'default') : undefined
     return () => {
       done = true
       window.clearTimeout(fallback)
@@ -69,7 +69,7 @@ export function Solo() {
 
   useEffect(() => {
     if (phase !== 'empathy' || !empathy || !sound) return
-    return speakKorean(empathyReply, pitch.santa, (on) => setTalking(on ? 'santa' : null))
+    return speakKorean(empathyReply, pitch.santa, (on) => setTalking(on ? 'santa' : null), 'santa')
   }, [phase, empathy, sound])
 
   function begin() {
