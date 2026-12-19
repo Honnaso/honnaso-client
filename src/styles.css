@@ -10,3 +10,8 @@ nav a[aria-current] { font-weight: 700; }
 section { margin-top: 1.5rem; padding: 1.5rem; border-radius: .75rem; background: white; }
 h1 { margin: .5rem 0; }
 .status { color: #555e56; font-size: .875rem; }
+button, input, textarea { font: inherit; }
+button, input, textarea, .primary-action { padding: .55rem .75rem; }
+form { display: grid; gap: .5rem; margin: 1rem 0; max-width: 30rem; }
+form p { margin: 0; }
+.primary-action { display: inline-block; background: #15593f; color: white; border-radius: .35rem; font-weight: 700; }
