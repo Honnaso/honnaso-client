@@ -9,6 +9,10 @@
 
 ## 필수 규칙
 - 이슈의 "수정 범위" 밖 파일은 수정하지 않는다. 수정 범위가 "확인 필요"로 표시된 이슈는 아래 폴더 구조를 기준으로 판단하고 관련 파일만 수정한다.
+- 이슈의 "확인 필요"에서 멈추지 않는다. Honnaso/honnaso-spec의 DECISIONS.md → SPEC.md의 [제안] 값 → 가장 단순한 안 순서로 정해 구현한다.
+  (DECISIONS.md 읽기: `gh api repos/Honnaso/honnaso-spec/contents/DECISIONS.md -H "Accept: application/vnd.github.raw"`)
+- 이렇게 스스로 정한 내용은 PR 본문 "자동 결정" 섹션에 적는다.
+- 이슈 코멘트의 "자동 결정 D-xx"나 "결정 변경 D-xx"가 이슈 본문과 다르면 코멘트를 따른다.
 - 서버 계약 PR이 머지되면 서버의 contract.ts를 src/contract.ts에 그대로 복사한다. 계약 타입은 contract 라벨 이슈에서만 갱신한다.
 - 마이크 원음은 어떤 경우에도 네트워크로 보내지 않는다. 변조된 출력만 쓴다. 변조에 실패하면 송출을 끊는다.
 - 변조 미리 듣기는 본인 기기에서만 재생한다.
