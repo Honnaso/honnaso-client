@@ -17,7 +17,7 @@ export const mockRoom = {
   phase: 'lobby',
   turn: 0,
   voiceFloor: null,
-  participants: [{ id: 'demo', nickname: '눈사람', character: 'snowman', isHost: false, isExample: true, connected: true }],
+  participants: [{ id: 'demo', nickname: '펭귄', character: 'penguin', isHost: false, isExample: true, connected: true }],
   queue: [],
   stage: null,
   santa: null,

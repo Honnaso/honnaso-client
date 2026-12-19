@@ -5,7 +5,7 @@ import { useRoom } from '../room/RoomProvider'
 import { speakKorean } from '../voice/speech'
 
 export function Santa() {
-  const { room, sound, playCue } = useRoom()
+  const { room, sound, playCue, setSantaSpeaking } = useRoom()
   const { pathname } = useLocation()
   const played = useRef<string | null>(null)
   const line = pathname === '/solo' || !room || room.santa?.turn !== room.turn ? null : room.santa
@@ -20,10 +20,16 @@ export function Santa() {
       if (effectIntents.includes(line.intent)) playCue(line.intent === 'extend' ? 660 : 440)
       return
     }
-    if (!speaking) return speakKorean(line.text, 0.8)
-  }, [sound, line?.turn, line?.seq, line?.delivery, line?.intent, line?.text, speaking, playCue])
+    if (!speaking) return speakKorean(line.text, 0.8, setSantaSpeaking)
+  }, [sound, line?.turn, line?.seq, line?.delivery, line?.intent, line?.text, speaking, playCue, setSantaSpeaking])
 
-  return line && <aside aria-label="산타 자막" aria-live="polite">
+  return null
+}
+
+export function SantaCaption() {
+  const { room } = useRoom()
+  const line = room?.santa?.turn === room?.turn ? room?.santa : null
+  return line && <aside className="santa-caption" aria-label="산타 자막" aria-live="polite">
     <strong>산타</strong> {line.text}
   </aside>
 }

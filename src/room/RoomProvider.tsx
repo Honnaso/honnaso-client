@@ -16,6 +16,9 @@ type RoomContextValue = {
   receivedAt: number
   connected: boolean
   sound: boolean
+  santaSpeaking: boolean
+  setSantaSpeaking: (speaking: boolean) => void
+  enteredDuringRound: boolean
   enableSound: () => void
   playCue: (frequency: number) => void
   join: (payload: JoinRequest) => Promise<Ack<SelfState>>
@@ -34,6 +37,10 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const latestRev = useRef(-1)
   const [connected, setConnected] = useState(false)
   const [sound, setSound] = useState(false)
+  const [santaSpeaking, setSantaSpeaking] = useState(false)
+  const [enteredDuringRound, setEnteredDuringRound] = useState(false)
+  const pendingEntry = useRef<{ phase?: PublicState['phase'] } | null>(null)
+  const entryAfterAck = useRef(false)
   const session = useRef<JoinRequest | null>(null)
   const clock = useRef<AudioContext | null>(null)
 
@@ -68,6 +75,12 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       if (next.rev <= latestRev.current) return
       latestRev.current = next.rev
       setReceivedAt(Date.now())
+      if (pendingEntry.current) pendingEntry.current.phase ??= next.phase
+      if (entryAfterAck.current) {
+        entryAfterAck.current = false
+        setEnteredDuringRound(next.phase !== 'lobby')
+      }
+      if (next.phase === 'lobby') setEnteredDuringRound(false)
       if (next.phase === 'lobby') setRewardCards([])
       setRoom(next)
     })
@@ -93,11 +106,21 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   async function join(payload: JoinRequest): Promise<Ack<SelfState>> {
     if (mockMode) {
       setRoom({ ...mockRoom, serverTime: Date.now(), mode: payload.mode, roomCode: payload.mode === 'live' ? payload.roomCode : null })
+      setEnteredDuringRound(false)
       setSelf(mockSelf)
       return { ok: true, data: mockSelf }
     }
-    const ack = await request('room:join', payload)
+    const entry: { phase?: PublicState['phase'] } = {}
+    pendingEntry.current = entry
+    let ack: Ack<SelfState>
+    try {
+      ack = await request('room:join', payload)
+    } finally {
+      pendingEntry.current = null
+    }
     if (ack.ok) {
+      entryAfterAck.current = entry.phase === undefined
+      setEnteredDuringRound(entry.phase !== undefined && entry.phase !== 'lobby')
       session.current = payload.mode === 'live'
         ? { mode: 'live', roomCode: payload.roomCode, sessionToken: ack.data.sessionToken }
         : { mode: 'solo', sessionToken: ack.data.sessionToken }
@@ -130,7 +153,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     tone.stop(context.currentTime + 0.17)
   }, [])
 
-  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
+  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, santaSpeaking, setSantaSpeaking, enteredDuringRound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
 }
 
 export function useRoom() {

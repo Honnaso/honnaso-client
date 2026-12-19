@@ -1,0 +1,18 @@
+.hn-stage{position:relative;aspect-ratio:1672/941;background:center/cover var(--hn-bg,url('/honnaso/scene/stage.png'));overflow:hidden;border-radius:22px;container-type:inline-size;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.hn-stage figure{margin:0;position:absolute;inset:0}
+.hn-stage figure img{position:absolute;bottom:19%;left:17%;width:32%;height:60%;object-fit:contain;object-position:50% 100%;transform-origin:50% 98%}
+.hn-stage figure+figure img{left:51.5%;width:30%;height:52%}
+.hn-stage figcaption{position:absolute;top:82.7%;left:30%;transform:translateX(-50%);border-radius:99px;padding:0 .85em;background:#FFF5DF;color:#212921;font-size:max(14px,1.9cqw);font-weight:800;line-height:1.85;max-width:31%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;box-shadow:0 2px 4px #28080050}
+.hn-stage figure+figure figcaption{left:66.5%}
+.hn-stage .hn-clock,.hn-stage .hn-tag{position:absolute;top:6.2%;padding:.4em .95em;font-size:1.8cqw;border-radius:100px;font-weight:800}
+.hn-stage .hn-clock{right:3.5%;background:#092D2B;color:#FFCE65;font-variant-numeric:tabular-nums}
+.hn-stage .hn-tag{left:3.2%;background:#B82833;color:white}
+.hn-stage .hn-logo{position:absolute;left:24.3276%;top:4.3384%;width:51.3447%;height:auto}
+@keyframes hn-talk{0%,100%{transform:rotate(0)}26%{transform:rotate(-2deg) translateY(-1%)}60%{transform:rotate(1.7deg)}}
+@keyframes hn-enter{from{opacity:0;transform:translateY(6%)}to{opacity:1;transform:none}}
+@keyframes hn-react{0%,100%{transform:none}40%{transform:translateY(-5%) rotate(-2deg)}}
+@media(prefers-reduced-motion:no-preference){
+.hn-stage figure img{animation:hn-enter .26s ease-out}
+.hn-stage [data-motion=talk] img{animation:hn-talk .84s steps(5) infinite}
+.hn-stage [data-motion=cheer] img{animation:hn-react .48s ease-out}
+}
