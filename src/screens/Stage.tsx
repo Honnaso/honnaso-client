@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom'
 import { Chat } from './Chat'
 import { Empathy } from './Empathy'
 import { useRoom } from '../room/RoomProvider'
@@ -17,6 +18,7 @@ export function Stage() {
   const speaking = room?.phase === 'speaking'
   const remaining = useRemaining(speaking ? stage?.endsAt ?? null : null, room?.serverTime ?? 0, receivedAt)
 
+  if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
   return <section>
     <h1>무대</h1>
     {stage?.topic && (calling || room?.phase === 'speaking') && <blockquote>{stage.topic.text}</blockquote>}

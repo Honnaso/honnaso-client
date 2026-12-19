@@ -6,6 +6,7 @@ import { Home } from './screens/Home'
 import { Lobby } from './screens/Lobby'
 import { Stage } from './screens/Stage'
 import { Santa } from './screens/Santa'
+import { Results } from './screens/Results'
 import './styles.css'
 
 export function App() {
@@ -18,11 +19,12 @@ export function App() {
       </nav>
       <Santa />
       <Routes>
+        <Route path="/results" element={<Results />} />
         <Route path="/lobby" element={<Lobby />} />
         <Route path="/stage" element={<Stage />} />
         <Route path="/" element={<Home />} />
         <Route path="/admin" element={<Admin />} />
-        {screens.filter(({ path }) => path !== '/' && path !== '/admin' && path !== '/stage' && path !== '/lobby').map(({ path, title, detail }) => (
+        {screens.filter(({ path }) => path !== '/' && path !== '/admin' && path !== '/stage' && path !== '/lobby' && path !== '/results').map(({ path, title, detail }) => (
           <Route key={path} path={path} element={
             <section aria-labelledby="screen-title">
               <p className="status">개발용 예시 화면</p>

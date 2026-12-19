@@ -16,6 +16,7 @@ export function Lobby() {
   const selected = characters.find(({ id }) => id === me?.character)
   if (room?.phase === 'calling') return <Navigate to="/stage" replace />
 
+  if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
   return <section>
     <h1>대기·신청</h1>
     {me && <p>{selected?.emoji} {me.nickname}</p>}

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { io, type Socket } from 'socket.io-client'
 import { mockMode, serverUrl } from '../config'
-import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode } from '../contract'
+import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard } from '../contract'
 import { mockRoom, mockSelf } from '../mock/state'
 
 type RoomSocket = Socket<ServerToClientEvents, ClientToServerEvents>
@@ -12,6 +12,7 @@ type Request = <K extends keyof ClientToServerEvents>(
 type RoomContextValue = {
   room: PublicState | null
   self: SelfState | null
+  rewardCards: TmiCard[]
   receivedAt: number
   connected: boolean
   sound: boolean
@@ -27,6 +28,7 @@ const RoomContext = createContext<RoomContextValue | null>(null)
 export function RoomProvider({ children }: { children: ReactNode }) {
   const [socket, setSocket] = useState<RoomSocket | null>(null)
   const [room, setRoom] = useState<PublicState | null>(null)
+  const [rewardCards, setRewardCards] = useState<TmiCard[]>([])
   const [self, setSelf] = useState<SelfState | null>(null)
   const [receivedAt, setReceivedAt] = useState(0)
   const latestRev = useRef(-1)
@@ -58,6 +60,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     client.on('disconnect', () => {
       latestRev.current = -1
       setConnected(false)
+      setRewardCards([])
       setRoom(null)
       setSelf(null)
     })
@@ -65,9 +68,11 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       if (next.rev <= latestRev.current) return
       latestRev.current = next.rev
       setReceivedAt(Date.now())
+      if (next.phase === 'lobby') setRewardCards([])
       setRoom(next)
     })
     client.on('self:state', setSelf)
+    client.on('reward:cards', ({ cards }) => setRewardCards(cards))
     setSocket(client)
     client.connect()
     return () => {
@@ -125,7 +130,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     tone.stop(context.currentTime + 0.17)
   }, [])
 
-  return <RoomContext.Provider value={{ room, self, socket, receivedAt, connected: mockMode || connected, sound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
+  return <RoomContext.Provider value={{ room, self, socket, rewardCards, receivedAt, connected: mockMode || connected, sound, enableSound, playCue, join, request }}>{children}</RoomContext.Provider>
 }
 
 export function useRoom() {
