@@ -67,7 +67,7 @@ export function Home() {
     </details>
   </GameDialog>
 
-  return <>{dialog}<ShowScene className="game-start"
+  return <>{dialog}<ShowScene className="game-start" card
     copy={<>
       <h1><span className="sr-only">혼나소 </span>혼자인 나를 소개합니다.</h1>
       <p>AI 산타와 함께하는<br />솔로들의 익명 크리스마스 토크쇼</p>
