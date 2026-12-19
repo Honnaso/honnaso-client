@@ -70,7 +70,7 @@ export function Stage() {
       status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
       active={santaSpeaking ? 'santa' : speakingId || exampleSpeaking ? 'speaker' : 'none'} cheer={cheer} />
     <div className="stage-topic">
-      {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '회차 시작을 기다리고 있어요.' : '아직 발표자가 없어요.'}</p>}
+      {stage?.topic ? <h2>{stage.topic.text}</h2> : <p>{room?.phase === 'lobby' ? '두 명부터 방장이 회차를 시작할 수 있어요.' : '아직 발표자가 없어요.'}</p>}
     </div>
     {!chatOpen && <button className="chat-open" type="button" aria-expanded={false} aria-controls="game-chat" onClick={() => setChatOpen(true)}>방청석</button>}
     <div className="game-chat" id="game-chat" hidden={!chatOpen}>
@@ -92,7 +92,7 @@ export function Stage() {
       {action.error && <p role="alert">{action.error}</p>}
     </div>
     {self && greeting && !mine && <p className="game-greeting" role="status">반가워요!</p>}
-    {mine && calling && stage?.startBy != null && <GameDialog title="내 차례예요. 주제 뽑기">
+    {mine && calling && room?.voiceFloor !== 'santa' && stage?.startBy != null && <GameDialog title="내 차례예요. 주제 뽑기">
       {speaker && <p>{speaker.nickname} 님, 준비되면 발표를 시작하세요.</p>}
       <SpeechStart key={turn} turn={turn} startBy={stage.startBy} topic={stage.topic?.text} />
     </GameDialog>}

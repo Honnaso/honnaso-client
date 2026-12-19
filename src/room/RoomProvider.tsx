@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { io, type Socket } from 'socket.io-client'
 import { mockMode, serverUrl } from '../config'
 import type { Ack, ClientToServerEvents, JoinRequest, PublicState, SelfState, ServerToClientEvents, ErrorCode, TmiCard, VoiceToken } from '../contract'
@@ -30,6 +31,7 @@ type RoomContextValue = {
 const RoomContext = createContext<RoomContextValue | null>(null)
 
 export function RoomProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
   const [socket, setSocket] = useState<RoomSocket | null>(null)
   const [room, setRoom] = useState<PublicState | null>(null)
   const [rewardCards, setRewardCards] = useState<TmiCard[]>([])
@@ -99,6 +101,15 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       client.disconnect()
     }
   }, [])
+
+  // 홈으로 돌아가거나 혼자 체험으로 이동할 때 이전 방의 자리와 방장 권한을 반납한다.
+  useEffect(() => {
+    if (!socket || !session.current || (pathname !== '/' && pathname !== '/solo')) return
+    session.current = null
+    entryAfterAck.current = false
+    socket.disconnect()
+    socket.connect()
+  }, [pathname, socket])
 
   useEffect(() => () => { void clock.current?.close().catch(() => {}) }, [])
 

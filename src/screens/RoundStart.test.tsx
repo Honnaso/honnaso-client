@@ -18,12 +18,16 @@ vi.mock('../room/RoomProvider', () => ({ useRoom: () => state }))
 test('two connected human players unlock start only for the earliest connected player', () => {
   const render = () => renderToStaticMarkup(<RoundStart />)
   state.room.participants = [{ ...player('admin'), isHost: true }, { ...player('bot'), isExample: true }, first, { ...second, connected: false }]
+  expect(render()).toContain('참가자 1명')
+  expect(render()).toContain('방장 first (나)')
   expect(render()).toMatch(/disabled="">회차 시작하기/)
   state.room.participants = [first, second]
   expect(render()).toContain('회차 시작하기')
   expect(render()).not.toContain('disabled')
+  expect(render()).toContain('나부터 입장 순서대로')
   state.self.participantId = second.id
   expect(render()).not.toContain('회차 시작하기')
+  expect(render()).toContain('나는 2번째로 발표해요.')
   state.room.participants = [{ ...first, connected: false }, second, player('third')]
   expect(render()).toContain('회차 시작하기')
   state.room.phase = 'calling'
