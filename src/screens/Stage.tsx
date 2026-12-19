@@ -28,8 +28,8 @@ export function Stage() {
     {stage?.topic && (calling || room?.phase === 'speaking') && <blockquote>{stage.topic.text}</blockquote>}
     {speaker && <p>{speaker.nickname}{speaker.isExample && ' (예시)'}</p>}
     {!stage && <p>아직 발표자가 없어요.</p>}
-    {mine && calling && stage?.respondBy != null &&
-      <SpeechStart key={turn} turn={turn} respondBy={stage.respondBy} />}
+    {mine && calling && stage?.startBy != null &&
+      <SpeechStart key={turn} turn={turn} startBy={stage.startBy} />}
     {speaking && <p>남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</p>}
     {mine && speaking && <button disabled={disabled} onClick={() => void action.run(() => request('speech:end', { turn }))}>발표 종료</button>}
     <Chat />

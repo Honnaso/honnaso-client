@@ -5,12 +5,12 @@ import { useAction } from '../room/useAction'
 import { useRemaining } from '../room/useRemaining'
 import { prepareShiftedVoice } from '../voice/prepareShiftedVoice'
 
-export function SpeechStart({ turn, respondBy }: { turn: number; respondBy: number }) {
+export function SpeechStart({ turn, startBy }: { turn: number; startBy: number }) {
   const { room, connected, socket, request, receivedAt } = useRoom()
   const serverTime = room?.serverTime ?? 0
-  const remaining = useRemaining(respondBy, serverTime, receivedAt)
+  const remaining = useRemaining(startBy, serverTime, receivedAt)
   const blocked = !connected || !socket || room?.voiceFloor !== null
-  const deadline = receivedAt + respondBy - serverTime
+  const deadline = receivedAt + startBy - serverTime
   const eligibility = useRef({ blocked, deadline })
   const active = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
