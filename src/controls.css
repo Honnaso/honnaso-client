@@ -1,0 +1,101 @@
+/* 키보드와 터치에서 같은 동작을 알아볼 수 있게 한다. */
+.game-shell :is(button, input, textarea, a, summary):focus-visible {
+  outline: 3px solid var(--night);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--gold);
+}
+.game-shell :is(input, textarea) { font-size: max(16px, 1em); }
+.game-shell input::placeholder { color: var(--muted); }
+.game-shell input { border-color: var(--line); }
+.game-shell :is(button, a, summary) { touch-action: manipulation; }
+.game-shell button:disabled:not([aria-pressed='true'], .gift-art, .envelope-button) {
+  background: #e4dac6;
+  color: #5c5547;
+  opacity: 1;
+  filter: none;
+  box-shadow: none;
+}
+.game-dialog [role='alert'], .show-chat [role='alert'], .show-ticket [role='alert'] {
+  border-radius: var(--small);
+  background: #ffe2d6;
+  color: #831b25;
+  padding: 8px;
+}
+.game-dialog a:not(.primary-action, .secondary-action) {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+}
+.game-dialog .speech-start {
+  display: grid;
+  gap: var(--gap);
+  justify-items: center;
+}
+.speech-start h2 {
+  font-size: var(--caption);
+  line-height: 1.45;
+  color: var(--pine);
+  text-wrap: balance;
+}
+.speech-start [role='status'] {
+  color: #6d381b;
+  background: #ffebbe;
+  border-radius: var(--button);
+  padding: 10px 14px;
+}
+.speech-start [role='status'] button { margin-top: var(--small); }
+.game-live .hn-stage .hn-clock, .game-live .stage-topic, .game-shell .music-switch {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px #ffe6ad45, var(--panel-shadow);
+}
+.hn-stage { font-family: var(--font); }
+.game-live .hn-clock { font-variant-numeric: tabular-nums; }
+.game-live[data-phase='empathy'] .hn-stage .hn-clock {
+  background: var(--gold);
+  color: var(--ink);
+}
+.game-live[data-phase='empathy'] .hn-stage .hn-tag { background: var(--pine); }
+.game-live .stage-topic { font-weight: 700; }
+.game-live .stage-controls:not(:has(button, p, .example-script)) {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.round-start strong { color: var(--gold); }
+.stage-controls [role='alert'] { color: var(--gold); font-weight: 700; }
+.stage-controls .actions button:hover { background: #ffffff26; }
+.stage-controls .actions button:disabled:not([aria-pressed='true'], .gift-art, .envelope-button) {
+  background: transparent;
+  opacity: .65;
+}
+.game-chat .show-chat, .ops-panel, .ops-grid .show-chat {
+  background: var(--paper);
+  box-shadow: var(--panel-shadow);
+}
+.show-chat header { color: var(--pine); }
+.show-chat li { align-items: flex-start; }
+.show-chat li div {
+  background: #fffdf7;
+  padding: 8px 12px;
+  border-radius: 4px 16px 16px;
+}
+.show-chat li[data-mine] div { background: #d7eddd; }
+.show-chat li strong { font-size: var(--small-text); }
+.show-chat li p { margin-top: 2px; white-space: pre-wrap; word-break: normal; }
+.show-chat .chat-empty {
+  justify-content: center;
+  padding: 20px 4px;
+  border-top: 1px dashed var(--line);
+  font-size: var(--small-text);
+  color: var(--muted);
+}
+.show-chat header span, .call-clock { font-variant-numeric: tabular-nums; }
+.ops-page > :is(h1, .show-eyebrow) { text-shadow: 0 2px 5px #150d05; }
+@media (prefers-reduced-motion: reduce) {
+  .game-shell *, .game-shell *::before, .game-shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

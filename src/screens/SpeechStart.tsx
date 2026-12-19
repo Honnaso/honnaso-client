@@ -1,25 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { roomError, useRoom } from '../room/RoomProvider'
-import { useAction } from '../room/useAction'
 import { useRemaining } from '../room/useRemaining'
 import { useLiveVoice } from '../voice/LiveVoice'
 import { prepareShiftedVoice } from '../voice/prepareShiftedVoice'
 
 export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: number; topic?: string }) {
   const { room, connected, socket, request, receivedAt, voiceToken } = useRoom()
-  const { hold, confirm, discard } = useLiveVoice()
+  const { hold, confirm, discard, voiceReady, retry, connectionFailed } = useLiveVoice()
   const serverTime = room?.serverTime ?? 0
   const remaining = useRemaining(startBy, serverTime, receivedAt)
-  const blocked = !connected || !socket || room?.voiceFloor !== null
+  const waitingForVoice = Boolean(voiceToken) && !voiceReady
+  const blocked = waitingForVoice || !connected || !socket || room?.voiceFloor !== null
   const deadline = receivedAt + startBy - serverTime
   const eligibility = useRef({ blocked, deadline })
   const active = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
-  const [revealed, setRevealed] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
-  const redraw = useAction()
 
   useLayoutEffect(() => {
     eligibility.current = { blocked, deadline }
@@ -82,22 +80,19 @@ export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: n
   }
 
   if (remaining <= 0) return <p role="status">시작 시간이 지났어요. 다음 호명을 기다려 주세요.</p>
-  if (!revealed) return <div className="speech-start">
-    <p className="call-clock">발표 시작까지 <span role="timer">{remaining}초</span></p>
-    <button className="primary-action" type="button" onClick={() => setRevealed(true)}>주제 뽑기</button>
-  </div>
   return <div className="speech-start">
-    <p className="call-clock">발표 시작까지 <span role="timer">{remaining}초</span></p>
+    <p className="call-clock">시작 제한 시간 <span role="timer">{remaining}초</span></p>
     {topic && <h2>{topic}</h2>}
-    <p>발표 시작을 누르기 전까지 마이크는 꺼져 있어요.</p>
+    {waitingForVoice ? <div role="status">
+      {connectionFailed ? <>
+        <p>음성 서버에 연결하지 못했어요. 남은 시간 안에 다시 연결해 주세요.</p>
+        <button type="button" className="secondary-action" onClick={retry}>음성 다시 연결</button>
+      </> : <p>음성 서버에 연결하고 있어요. 마이크는 아직 꺼져 있어요.</p>}
+    </div> : <p>발표 시작을 누르면 마이크가 켜져요.</p>}
     {!voiceToken && <p role="status">음성 서버 연결 정보가 없어요. 지금 시작하면 발표 시간만 흐르고 음성은 전송되지 않아요.</p>}
-    <button className="primary-action" type="button" disabled={blocked || busy || sent || redraw.busy} onClick={() => void start()}>
+    <button className="primary-action" type="button" disabled={blocked || busy || sent} onClick={() => void start()}>
       {sent ? '발표 시작 요청 완료' : busy ? '음성 변조 준비 중' : '발표 시작'}
     </button>
-    {room?.stage?.topic && !room.stage.topicRedrawn && <button type="button"
-      disabled={blocked || busy || sent || redraw.busy}
-      onClick={() => void redraw.run(() => request('topic:redraw', { turn }))}>주제 다시 뽑기</button>}
-    {redraw.error && <p role="alert">{redraw.error}</p>}
     {error && <>
       <p role="alert">{error}</p>
       <Link to="/solo">혼자 체험하기</Link>

@@ -1,13 +1,18 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { castImage } from '../content/cast'
 import { LIMITS, type ChatMessage } from '../contract'
 import { useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
 
-export function Chat() {
+export function Chat({ visible = true }: { visible?: boolean }) {
   const { socket, connected, self, request, room } = useRoom()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [text, setText] = useState('')
+  const log = useRef<HTMLUListElement>(null)
+  const follow = useRef(true)
+  useEffect(() => {
+    if (visible && follow.current && log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [messages, visible])
   const action = useAction()
   const moderation = useAction()
   const host = room?.participants.some(({ id, isHost }) => id === self?.participantId && isHost)
@@ -30,13 +35,18 @@ export function Chat() {
   if (!self) return <aside className="show-chat"><h2>방청석</h2><p>방에 입장하면 채팅할 수 있어요.</p></aside>
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!text.trim()) return
+    if (!text.trim() || action.busy) return
+    follow.current = true
     if (await action.run(() => request('chat:send', { text: text.trim() }))) setText('')
   }
 
   return <aside className="show-chat" aria-label="채팅">
-    <header><h2>방청석</h2><span>{room?.participants.filter((person) => person.connected && !person.isHost).length ?? 0} / {LIMITS.maxParticipants}</span></header>
-    <ul role="log">{messages.map((message) => <li key={message.id}>
+    <header><h2>방청석</h2><span>{room?.participants.filter((person) => person.connected && !person.isHost && !person.isExample).length ?? 0} / {LIMITS.maxParticipants}</span></header>
+    <ul role="log" aria-label="방청석 메시지" ref={log} onScroll={({ currentTarget: node }) => {
+      follow.current = node.scrollHeight - node.scrollTop - node.clientHeight < 40
+    }}>
+      {!messages.length && <li className="chat-empty">첫 인사를 남겨 보세요.</li>}
+      {messages.map((message) => <li key={message.id} data-mine={message.senderId === self.participantId || undefined}>
       <img src={castImage(room?.participants.find(({ id }) => id === message.senderId)?.character)} alt="" />
       <div><strong>{message.nickname}</strong><p>{message.text}</p></div>{host && <button type="button" disabled={moderation.busy || !connected}
       onClick={() => void moderation.run(() => request('host:command', { type: 'hide_message', messageId: message.id }))}>

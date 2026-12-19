@@ -1,6 +1,6 @@
-import { HonnasoStage, stageClock } from '../HonnasoStage'
+import { HonnasoStage } from '../HonnasoStage'
 import { castFor, castImage } from '../content/cast'
-import { useRemaining } from '../room/useRemaining'
+import { useStageClock } from '../room/useStageClock'
 import { SantaCaption } from './Santa'
 import { useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
@@ -10,7 +10,7 @@ import { Chat } from './Chat'
 export function HostControls() {
   const { room, self, connected, request, receivedAt, santaSpeaking } = useRoom()
   const action = useAction()
-  const remaining = useRemaining(room?.stage?.endsAt ?? null, room?.serverTime ?? 0, receivedAt)
+  const clock = useStageClock(room, receivedAt)
   if (!room || !room.participants.some(({ id, isHost }) => id === self?.participantId && isHost)) return null
   const commands: { label: string; request: HostCommand; enabled: boolean }[] = [
     { label: '방 열기', request: { type: 'open_room' }, enabled: true },
@@ -25,7 +25,7 @@ export function HostControls() {
   return <div className="ops-grid">
     <div>
       <HonnasoStage cast={castFor(speaker?.character)} nickname={speaker?.nickname ?? '발표 대기'}
-        clock={room.phase === 'speaking' ? stageClock(remaining) : undefined}
+        clock={clock}
         status={room.phase === 'speaking' ? '● ON AIR' : '진행실'} active={santaSpeaking ? 'santa' : 'none'} />
       <SantaCaption />
       <Chat />

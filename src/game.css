@@ -192,18 +192,6 @@
   color: var(--gold);
   font-weight: 900;
 }
-.voice-stage-error, .voice-playback-action {
-  position: fixed;
-  z-index: 3;
-  top: var(--game-top);
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: 10px;
-  color: #321913;
-  background: var(--paper);
-}
 .cast-actor { display: block; position: relative; transform-origin: 50% 95%; }
 .cast-actor img { display: block; width: 100%; height: auto; }
 .hn-stage figure .cast-actor {

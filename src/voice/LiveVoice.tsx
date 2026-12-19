@@ -17,6 +17,11 @@ type Inbound = { track: RemoteTrack; participantId: string }
 
 const VoiceContext = createContext<{
   speakingId: string | null
+  message: string
+  voiceReady: boolean
+  connectionFailed: boolean
+  retry: () => void
+  resumePlayback: (() => void) | null
   hold: (turn: number, track: MediaStreamTrack, controller: AbortController) => void
   confirm: (controller: AbortController) => void
   discard: (controller: AbortController) => void
@@ -26,6 +31,8 @@ export function LiveVoice({ children }: { children: ReactNode }) {
   const { room, self, voiceToken, connected, sound, request } = useRoom()
   const onStage = useLocation().pathname === '/stage'
   const [connection, setConnection] = useState<Connection | null>(null)
+  const [retries, setRetries] = useState(0)
+  const [connectionFailed, setConnectionFailed] = useState(false)
   const [activeSpeakers, setActiveSpeakers] = useState<string[]>([])
   const [inbound, setInbound] = useState<Inbound[]>([])
   const [attempt, setAttempt] = useState<Attempt | null>(null)
@@ -107,15 +114,20 @@ export function LiveVoice({ children }: { children: ReactNode }) {
 
   const voiceEnabled = connected && Boolean(self) && room?.mode === 'live'
   useEffect(() => {
-    if (!voiceToken || !voiceEnabled) return
+    if (!voiceToken || !voiceEnabled) {
+      setConnectionFailed(false)
+      return
+    }
     let transport: Room | undefined
     let cancelled = false
+    setConnectionFailed(false)
     setInbound([])
     setActiveSpeakers([])
     setNeedsPlayback(false)
 
     const lost = () => {
       if (cancelled) return
+      setConnectionFailed(true)
       if (current.current) fail(current.current, '음성 연결이 끊겨 발표를 중지했어요.')
     }
     async function connectVoice(token: VoiceToken) {
@@ -129,6 +141,9 @@ export function LiveVoice({ children }: { children: ReactNode }) {
         })
         liveKitRoom.on(RoomEvent.Reconnecting, lost)
         liveKitRoom.on(RoomEvent.Disconnected, lost)
+        liveKitRoom.on(RoomEvent.Reconnected, () => {
+          if (!cancelled) setConnectionFailed(false)
+        })
         liveKitRoom.on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
           if (track.kind !== Track.Kind.Audio || cancelled) return
           setInbound((tracks) => [...tracks.filter((item) => item.track !== track), { track, participantId: participant.identity }])
@@ -138,11 +153,13 @@ export function LiveVoice({ children }: { children: ReactNode }) {
         })
         await liveKitRoom.connect(token.url, token.token)
         if (cancelled) void liveKitRoom.disconnect(false).catch(() => {})
-        else setConnection({ room: liveKitRoom, token, microphone: Track.Source.Microphone })
+        else {
+          setConnectionFailed(false)
+          setConnection({ room: liveKitRoom, token, microphone: Track.Source.Microphone })
+        }
       } catch {
         if (cancelled) return
-        setMessage('음성 서버에 연결하지 못했어요.')
-        if (current.current) lost()
+        lost()
       }
     }
     void connectVoice(voiceToken)
@@ -152,7 +169,15 @@ export function LiveVoice({ children }: { children: ReactNode }) {
       setConnection((value) => value?.room === transport ? null : value)
       void transport?.disconnect(false).catch(() => {})
     }
-  }, [voiceToken, voiceEnabled, fail])
+  }, [voiceToken, voiceEnabled, fail, retries])
+
+  useEffect(() => { setMessage('') }, [room?.turn, onStage])
+  const retry = () => {
+    setConnectionFailed(false)
+    setConnection(null)
+    setRetries(value => value + 1)
+  }
+  const voiceReady = Boolean(connection && connection.token === voiceToken && !connectionFailed)
 
   const allowed = attempt && attempt.controller === confirmed && onStage && connected
     && connection?.token === voiceToken && mayPublish(room, self?.participantId, voiceToken, attempt.turn)
@@ -191,13 +216,12 @@ export function LiveVoice({ children }: { children: ReactNode }) {
     && (stageSpeaker === self?.participantId || (audible.length > 0 && !needsPlayback))
     ? stageSpeaker : null
 
-  return <VoiceContext.Provider value={{ speakingId, hold, confirm, discard }}>
+  const resumePlayback = audible.length > 0 && needsPlayback ? () => {
+    void connection?.room.startAudio().then(() => setNeedsPlayback(false)).catch(() => {})
+  } : null
+  return <VoiceContext.Provider value={{ speakingId, message, voiceReady, connectionFailed, retry, resumePlayback, hold, confirm, discard }}>
     {children}
     {audible.map(({ track }) => <ReceivedAudio key={track.sid} track={track} onBlocked={setNeedsPlayback} />)}
-    {audible.length > 0 && needsPlayback && <button className="voice-playback-action" type="button" onClick={() => {
-      void connection?.room.startAudio().then(() => setNeedsPlayback(false)).catch(() => {})
-    }}>발표 음성 듣기</button>}
-    {onStage && message && <p className="voice-stage-error" role="alert">{message}</p>}
   </VoiceContext.Provider>
 }
 
