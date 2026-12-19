@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import { roomError, useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
 import { useRemaining } from '../room/useRemaining'
+import { useLiveVoice } from '../voice/LiveVoice'
 import { prepareShiftedVoice } from '../voice/prepareShiftedVoice'
 
 export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: number; topic?: string }) {
   const { room, connected, socket, request, receivedAt } = useRoom()
+  const { hold, confirm, discard } = useLiveVoice()
   const serverTime = room?.serverTime ?? 0
   const remaining = useRemaining(startBy, serverTime, receivedAt)
   const blocked = !connected || !socket || room?.voiceFloor !== null
@@ -42,27 +44,37 @@ export function SpeechStart({ turn, startBy, topic }: { turn: number; startBy: n
     setError('')
     const stopWhenHidden = () => { if (document.hidden) session.abort() }
     document.addEventListener('visibilitychange', stopWhenHidden)
+    let handedOff = false
     try {
       const { track } = await prepareShiftedVoice(session.signal, () => {
         setError('음성 변조가 중단됐어요.')
         session.abort()
       })
       if (session.signal.aborted || !canStart() || track.readyState !== 'live') return
-      // The server still owns the turn and may reject a request that arrives after the deadline.
+      hold(turn, track, session)
+      // Capture ownership moves to the room before a successful reply can unmount this screen.
+      active.current = null
       const ack = await request('speech:start', { turn })
       if (session.signal.aborted) return
-      if (ack.ok) setSent(true)
-      else setError(roomError(ack.error))
+      if (ack.ok) {
+        handedOff = true
+        confirm(session)
+        setSent(true)
+      } else {
+        setError(roomError(ack.error))
+      }
     } catch {
       if (!session.signal.aborted) setError('마이크 권한을 확인해 주세요. 음성 변조를 준비하지 못했어요.')
     } finally {
-      // This step only checks local audio. Publishing will use the server-issued LiveKit token.
-      session.abort()
+      if (!handedOff) {
+        discard(session)
+        session.abort()
+      }
       document.removeEventListener('visibilitychange', stopWhenHidden)
       if (active.current === session) {
         active.current = null
-        setBusy(false)
       }
+      setBusy(false)
     }
   }
 
