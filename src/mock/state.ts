@@ -6,3 +6,29 @@ export const screens = [
   { path: '/solo', label: '혼자 체험', title: '혼자 체험', detail: '예시 발표 관람, 공감, 카드 체험을 위한 화면이에요.' },
   { path: '/admin', label: '운영', title: '운영', detail: '회차 운영 화면입니다. 운영 기능은 서버 인증 연동 후 사용할 수 있어요.' },
 ] as const
+
+import type { PublicState, SelfState } from '../contract'
+
+export const mockRoom = {
+  rev: 0,
+  serverTime: 0,
+  mode: 'live',
+  roomCode: 'DEMO',
+  phase: 'lobby',
+  turn: 0,
+  voiceFloor: null,
+  participants: [{ id: 'demo', nickname: '눈사람', character: 'snowman', isHost: false, isExample: true, connected: true }],
+  queue: [],
+  stage: null,
+  santa: null,
+  result: null,
+} satisfies PublicState
+
+export const mockSelf = {
+  participantId: 'demo',
+  sessionToken: '',
+  cardSubmitted: false,
+  empathyGivenTo: [],
+  encoreRequested: false,
+  stopRequested: false,
+} satisfies SelfState
