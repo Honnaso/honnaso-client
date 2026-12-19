@@ -23,7 +23,7 @@ export function HonnasoStage({ cast, nickname, clock, status, active, cheer, san
     </Actor>
     {!hideSpeaker && <Actor key={cast} character={cast} caption={nickname} talking={active === 'speaker'} cheering={cheer} />}
     <span className="hn-tag">{status}</span>
-    {clock && <span className="hn-clock" role="timer" aria-label="남은 시간">{clock}</span>}
+    {clock && <span className="hn-clock" role="timer" aria-label={clock + " 남음"}>{clock}</span>}
   </div>
 }
 

@@ -49,6 +49,7 @@ export function Solo() {
       else setPhase('empathy')
     }
     let fallback = window.setTimeout(next, 2400 + current.text.length * 95)
+    let gap: number | undefined
     let started = false
     const stop = sound ? speakKorean(current.text, pitch[current.who], (on) => {
       if (done) return
@@ -57,11 +58,12 @@ export function Solo() {
         started = true
         window.clearTimeout(fallback)
         fallback = window.setTimeout(next, 6000 + current.text.length * 250)
-      } else if (!on && started) window.setTimeout(next, 650)
+      } else if (!on && started) gap = window.setTimeout(next, 650)
     }, current.who === 'santa' ? 'santa' : 'default') : undefined
     return () => {
       done = true
       window.clearTimeout(fallback)
+      window.clearTimeout(gap)
       stop?.()
       setTalking(null)
     }
@@ -110,7 +112,7 @@ export function Solo() {
     return <section className="game-live solo-live" data-phase={phase}>
       <h1 className="sr-only">혼자 체험</h1>
       {badge}
-      <HonnasoStage cast="penguin" nickname="펭귄" status={phase === 'empathy' ? '공감 시간' : phase === 'script' ? '● ON AIR' : '오프닝'}
+      <HonnasoStage cast="penguin" nickname="펭귄 (예시)" status={phase === 'empathy' ? '공감 시간' : phase === 'script' ? '● ON AIR' : '오프닝'}
         active={talking === 'santa' ? 'santa' : talking === 'penguin' ? 'speaker' : 'none'}
         cheer={jump} santaLine={santaLine} hideSpeaker={phase === 'opening'} />
       <div className="stage-dock">

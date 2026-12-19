@@ -1,6 +1,24 @@
-:root{
- --night:#092d2b; --pine:#12443d; --paper:#fff5df; --ink:#212921;
- --berry:#b82833; --gold:#ffce65; --mint:#b0e5c6; --line:#dbcdb2;
- --small:8px; --gap:16px; --pad:24px; --radius:24px; --button:14px;
- --font:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+:root {
+  --night: #092d2b;
+  --pine: #12443d;
+  --paper: #fff5df;
+  --ink: #24241f;
+  --berry: #b82833;
+  --gold: #ffce65;
+  --mint: #b0e5c6;
+  --line: #d7c59f;
+  --muted: #605845;
+  --panel: #092d2bf2;
+  --panel-shadow: 0 6px 20px #1b0c0438;
+  --small: 8px;
+  --gap: 16px;
+  --pad: 24px;
+  --radius: 24px;
+  --button: 16px;
+  --font: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --title-main: clamp(32px, 3.2vw, 48px);
+  --title-page: clamp(26px, 2.5vw, 36px);
+  --caption: clamp(18px, 1.6vw, 23px);
+  --body: clamp(16px, 1.25vw, 18px);
+  --small-text: clamp(14px, 1vw, 15px);
 }

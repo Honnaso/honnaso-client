@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 type Letter = { id: string; text: string }
 
-/** onAllOpened: 모든 편지가 화면에 펼쳐진 뒤 한 번 알린다. 편지가 없으면 바로 알린다 */
+/** onAllOpened: 모든 편지가 화면에 펼쳐진 뒤 한 번 알린다. 편지 수신 전에는 기다린다 */
 export function RewardEnvelopes({ cards, onAllOpened }: { cards: readonly Letter[]; onAllOpened?: () => void }) {
   const [opened, setOpened] = useState<string[]>([])
   const markOpen = useCallback((id: string) => setOpened((ids) => ids.includes(id) ? ids : [...ids, id]), [])
-  const all = cards.every(({ id }) => opened.includes(id))
+  const all = cards.length > 0 && cards.every(({ id }) => opened.includes(id))
   useEffect(() => {
     if (all) onAllOpened?.()
   }, [all, onAllOpened])

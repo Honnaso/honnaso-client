@@ -1,18 +1,3 @@
-/* 혼나소 최종 UI 다듬기 (design/ui-final-minji)
-   기존 styles.css·game.css 위에 덮어쓰는 표현 전용 스타일. 동작 로직은 건드리지 않는다. */
-:root {
-  --dark-green: #092d2b;
-  --ivory: #fff5df;
-  --red: #b82833;
-  --gold-ui: #ffce65;
-  --text: #24241f;
-  --title-main: clamp(32px, 3.2vw, 48px);
-  --title-page: clamp(26px, 2.5vw, 36px);
-  --caption: clamp(18px, 1.6vw, 23px);
-  --body: clamp(16px, 1.25vw, 18px);
-  --small-text: clamp(13px, 1vw, 15px);
-}
-
 /* 공통 타이포 */
 h1, h2, h3, p, li, label, button, a, figcaption, summary { word-break: keep-all; }
 a { text-decoration: none; }
@@ -28,23 +13,23 @@ button:disabled, button:disabled:hover { opacity: .5; cursor: not-allowed; filte
 .primary-action, .secondary-action {
   min-height: 56px;
   padding: .7em 1.4em;
-  border-radius: 16px;
+  border-radius: var(--button);
   font-size: clamp(16px, 1.3vw, 18px);
   font-weight: 800;
   text-align: center;
 }
-.primary-action { background: var(--red); color: var(--ivory); box-shadow: 0 4px 0 #7c1620; }
+.primary-action { background: var(--berry); color: var(--paper); box-shadow: 0 4px 0 #7c1620; }
 .secondary-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--ivory);
-  color: var(--dark-green);
+  background: var(--paper);
+  color: var(--night);
   border: 2px solid #e2cfa3;
 }
-.gold-action { background: linear-gradient(#ffdb85, var(--gold-ui)); color: var(--text); box-shadow: 0 4px 0 #9a5a1c, 0 8px 26px #1b0c0480; }
-.ivory-action { background: var(--ivory); color: var(--text); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
-.empathy-action { position: relative; background: var(--red); color: var(--ivory); box-shadow: 0 4px 0 #7c1620; }
+.gold-action { background: linear-gradient(#ffdb85, var(--gold)); color: var(--ink); box-shadow: 0 4px 0 #9a5a1c, 0 8px 26px #1b0c0480; }
+.ivory-action { background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
+.empathy-action { position: relative; background: var(--berry); color: var(--paper); box-shadow: 0 4px 0 #7c1620; }
 .empathy-action[aria-pressed='true']:disabled { opacity: 1; filter: none; background: #8f1f28; cursor: default; }
 
 /* 화면 전환 fade */
@@ -53,18 +38,18 @@ button:disabled, button:disabled:hover { opacity: .5; cursor: not-allowed; filte
 @keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* 상단 바: 좌측은 로고 이미지, 음악 버튼은 우측 상단 한 곳 */
-.game-brand { display: inline-flex; align-items: center; line-height: 0; }
+.game-brand { min-height: 44px; display: inline-flex; align-items: center; line-height: 0; }
 .game-brand img { height: clamp(34px, 5dvh, 46px); width: auto; filter: drop-shadow(0 2px 4px #190b0699); }
 .game-toolbar { min-height: 60px; }
-.music-switch { min-height: 38px; padding: 6px 14px; font-weight: 800; }
+.music-switch { min-height: 44px; padding: 6px 14px; font-weight: 800; }
 body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 .dialog-music { position: fixed; top: 11px; right: var(--game-gap, 16px); z-index: 5; }
 .dialog-close {
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 40px;
-  min-height: 40px;
+  width: 44px;
+  min-height: 44px;
   padding: 0;
   border-radius: 50%;
   background: #f1e2c0;
@@ -77,19 +62,32 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   width: min(560px, calc(100vw - 24px));
   border-radius: 28px;
   padding: clamp(24px, 3vw, 40px);
-  background: linear-gradient(160deg, #fffaf0, var(--ivory) 55%, #f5e6c5);
-  color: var(--text);
+  background: linear-gradient(160deg, #fffaf0, var(--paper) 55%, #f5e6c5);
+  color: var(--ink);
   text-align: center;
   border: 2px solid #ffe7b1;
 }
-.game-dialog[open] { gap: 16px; justify-items: stretch; }
+.game-dialog[open] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-items: stretch;
+  max-height: calc(100dvh - 78px);
+  inset-block: 60px 0;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.game-dialog form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.game-dialog textarea, .game-dialog input { width: 100%; }
+.game-dialog:not(:has(.dialog-close)) h1 { padding-inline: 0; }
+.speech-start a { display: inline-flex; align-items: center; min-height: 44px; }
+.entry-rules summary { line-height: 44px; }
 .game-dialog h1 { font-size: var(--title-page); font-weight: 800; line-height: 1.25; padding-inline: 32px; text-wrap: balance; }
 .game-dialog p { font-size: var(--body); }
 .dialog-lead { color: #4b4a3f; }
 .dialog-note { font-size: var(--small-text) !important; color: #6b6556; }
 .game-dialog form { gap: 12px; }
 .game-dialog .primary-action { width: 100%; }
-.game-dialog [role='alert'] { color: var(--red); font-weight: 700; }
+.game-dialog [role='alert'] { color: var(--berry); font-weight: 700; }
 
 /* 방 코드 입력 */
 .code-input {
@@ -99,7 +97,7 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   font-weight: 800;
   letter-spacing: .12em;
   border: 2px solid #e2cfa3;
-  border-radius: 16px;
+  border-radius: var(--button);
   background: #fffdf8;
 }
 .entry-alt { display: grid; gap: 8px; padding-top: 16px; border-top: 1px dashed #d9c393; }
@@ -113,26 +111,27 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   inset: 0;
   z-index: 1;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(72px, 1fr) auto;
   justify-items: center;
   gap: clamp(4px, 1.4dvh, 14px);
   padding: clamp(52px, 7dvh, 72px) var(--game-gap, 16px) max(20px, env(safe-area-inset-bottom));
   text-align: center;
-  overflow: hidden;
+  overflow: auto;
 }
 .show-logo {
   height: clamp(120px, 33dvh, 370px);
-  max-width: min(92vw, 760px);
+  max-width: min(100%, 760px);
   object-fit: contain;
   filter: drop-shadow(0 8px 18px #1b0c0466);
 }
-.show-copy { display: grid; gap: 6px; justify-items: center; color: var(--ivory); text-shadow: 0 2px 10px #120804, 0 0 2px #120804; }
+.show-copy { display: grid; gap: 6px; justify-items: center; color: var(--paper); text-shadow: 0 2px 10px #120804, 0 0 2px #120804; }
 .show-copy h1 { font-size: var(--title-main); font-weight: 900; line-height: 1.2; overflow-wrap: normal; }
 .show-copy p { font-size: clamp(15px, 1.4vw, 20px); font-weight: 700; line-height: 1.45; }
-.show-sign { color: var(--gold-ui); font-size: var(--small-text) !important; }
+.show-sign { color: var(--gold); font-size: var(--small-text) !important; }
 .show-lineup {
   container-type: size;
-  width: min(96vw, 1180px);
+  width: min(100%, 1180px);
   height: 100%;
   min-height: 0;
   display: grid;
@@ -147,16 +146,20 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 .show-lineup .cast-actor:nth-child(5n) { --idle-period: 3.1s; animation-delay: -2s; }
 .show-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
 .show-actions .primary-action { width: clamp(220px, 18vw, 260px); min-height: 60px; font-size: clamp(17px, 1.4vw, 20px); }
-.game-start .primary-action { color: var(--text); border: 0; }
+.game-start .primary-action { color: var(--ink); border: 0; }
 .primary-action, .secondary-action, .game-start a.primary-action { text-shadow: none; } /* 기존 .game-start a 글자 그림자 제거 */
-.game-start .ivory-action, .show-scene .ivory-action { background: var(--ivory); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
-.show-copy { padding: 10px clamp(18px, 3vw, 36px); border-radius: 24px; background: radial-gradient(ellipse at center, #092d2bd0 0%, #092d2b99 55%, #092d2b00 78%); }
+.game-start .ivory-action, .show-scene .ivory-action { background: var(--paper); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
+.show-copy { padding: 10px clamp(18px, 3vw, 36px); border-radius: var(--radius); background: radial-gradient(ellipse at center, #092d2bd0 0%, #092d2b99 55%, #092d2b00 78%); }
 .show-actions { margin-top: clamp(8px, 1.6dvh, 16px); }
 .show-scene[data-party] .show-lineup { padding-top: 12px; }
 @media (max-width: 560px) {
   .show-actions { flex-direction: column; align-items: center; gap: 10px; width: 100%; }
   .show-actions .primary-action { width: min(100%, 300px); min-height: 56px; }
-  .show-logo { height: clamp(100px, 24dvh, 240px); }
+  .show-logo { height: clamp(84px, 23dvh, 240px); }
+  .show-copy h1 { font-size: clamp(21px, 6.3vw, 28px); }
+  .show-copy { padding-inline: 4px; }
+  .show-ending .show-actions { flex-direction: row; }
+  .show-ending .show-actions .primary-action { flex: 1; min-width: 0; padding-inline: 5px; }
 }
 
 /* 엔딩: 단체 점프와 눈 */
@@ -186,33 +189,110 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 
 /* 무대: 캐릭터를 중앙 쪽으로, 네임택은 발 아래 */
 .hn-stage figure:not([data-ready]) figcaption, .hn-stage figure:not([data-ready]) .hn-bubble { opacity: 0; }
-.hn-stage figcaption { transition: opacity .2s ease; background: var(--ivory); color: var(--text); }
-/* 캐릭터 발 위치를 배경(stage.png 1672×941, cover, 세로 62% 기준)의 무대 바닥에 맞춘다.
-   바닥 뒤쪽 경계가 이미지 높이의 약 72%, 앞쪽 조명 테두리가 약 87%라서 발은 76.5% 지점에 둔다.
-   --floor는 무대 영역(.game-live, 아래 여백 8px) 바닥에서 발까지의 거리다. */
-.game-live { --floor: calc(38vh - 8.16vw - 8px); --actor-w: min(26cqw, 36dvh); }
-@media (max-aspect-ratio: 1672/941) { .game-live { --floor: calc(23.5vh - 8px); } }
-.game-live .hn-stage figure .cast-actor { width: var(--actor-w); bottom: var(--floor); }
-.game-live .hn-stage figcaption { bottom: calc(var(--floor) - 40px); font-size: clamp(14px, 1.3vw, 18px); padding: .1em 1em; }
-.game-live .hn-stage figure:first-child { --actor-x: 27%; }
-.game-live .hn-stage figure:nth-child(2) { --actor-x: 52%; }
-.game-live.solo-live .hn-stage figure:first-child { --actor-x: 36%; }
-.game-live.solo-live .hn-stage figure:nth-child(2) { --actor-x: 64%; }
+.hn-stage figcaption { transition: opacity .2s ease; background: var(--paper); color: var(--ink); }
+/* 콘텐츠 높이로 주제·시계·배우·조작 영역을 분리한다. 무대와 방청석은 같은 행을 사용한다. */
+.game-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 6px 14px;
+}
+.game-live:has(.game-chat:not([hidden])) { grid-template-columns: minmax(0, 1fr) var(--chat-width); }
+.game-live .hn-stage {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  container-type: normal;
+  overflow: visible;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.game-live .hn-stage .hn-tag, .game-live .hn-stage .hn-clock {
+  position: static;
+  grid-area: 2 / 1;
+  align-self: start;
+  justify-self: start;
+}
+.game-live .hn-stage .hn-clock { justify-self: end; }
+.game-live .hn-stage figure {
+  grid-area: 3 / 1;
+  position: relative;
+  container-type: size;
+}
+.game-live .hn-stage figure:first-child { --actor-x: 28%; }
+.game-live .hn-stage figure:nth-child(2) { --actor-x: 72%; }
 .game-live.solo-live[data-phase='opening'] .hn-stage figure:first-child { --actor-x: 50%; }
-
+.game-live .hn-stage figure .cast-actor {
+  width: min(42cqw, 37dvh, max(0px, (100cqh - 44px) * .8));
+  bottom: 42px;
+}
+.game-live .hn-stage figcaption {
+  bottom: 5px;
+  font-size: clamp(14px, 1.3vw, 17px);
+  padding: .1em .8em;
+  max-width: 44%;
+}
+.game-live .stage-topic {
+  position: relative;
+  grid-area: 1 / 1;
+  width: auto;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+.game-live:has(.chat-open) .stage-topic { margin-right: 94px; }
+.game-live .game-chat {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  min-height: 0;
+  width: auto;
+  inset: auto;
+}
+.game-chat .show-chat header { min-height: 44px; padding-right: 46px; }
+.game-chat .show-chat header h2 { font-size: 20px; }
+.game-chat .show-chat header span { white-space: nowrap; }
+.chat-close { min-height: 44px; width: 44px; right: 8px; top: 12px; }
+.chat-open { min-height: 44px; width: 86px; padding-inline: 6px; }
+.game-live .stage-controls, .game-live .stage-dock {
+  position: relative;
+  grid-area: 4 / 1;
+  inset: auto;
+  translate: none;
+  min-width: 0;
+  justify-self: stretch;
+  max-height: 35dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.game-live .stage-dock { justify-self: center; padding: 6px 0; align-content: start; }
+.game-live .stage-controls:empty { display: none; }
+.game-live:has(.hn-bubble) figure .cast-actor {
+  width: min(42cqw, 37dvh, max(0px, (100cqh - 44px) * .49));
+}
+.game-live .hn-bubble {
+  top: 3px;
+  bottom: auto;
+  max-height: calc(40cqh - 12px);
+  overflow: auto;
+  padding: 10px 14px;
+}
+.game-live .hn-bubble::after { display: none; }
 /* 산타 말풍선 */
 .hn-bubble {
   --bubble-w: min(360px, 82cqw);
   position: absolute;
   z-index: 2;
   left: clamp(calc(var(--bubble-w) / 2 + 6px), var(--actor-x), calc(100% - var(--bubble-w) / 2 - 6px));
-  bottom: calc(var(--floor, 160px) + var(--actor-w, 30cqw) * 1.1);
   width: var(--bubble-w);
   translate: -50% 0;
   padding: 14px 18px;
   border-radius: 22px;
-  background: var(--ivory);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   font-size: clamp(16px, 1.45vw, 21px);
   font-weight: 800;
   line-height: 1.4;
@@ -227,7 +307,7 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   bottom: -14px;
   translate: -50% 0;
   border: 10px solid transparent;
-  border-top: 16px solid var(--ivory);
+  border-top: 16px solid var(--paper);
   border-bottom: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -255,7 +335,7 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   padding: 12px 22px;
   border-radius: 18px;
   background: #092d2bd9;
-  color: var(--ivory);
+  color: var(--paper);
   font-size: var(--caption);
   font-weight: 700;
   line-height: 1.4;
@@ -263,11 +343,11 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   text-align: center;
   box-shadow: 0 8px 24px #05141366;
 }
-.broadcast-caption strong { color: var(--gold-ui); margin-right: .5em; }
+.broadcast-caption strong { color: var(--gold); margin-right: .5em; }
 @media (prefers-reduced-motion: no-preference) {
   .broadcast-caption { animation: ui-fade .25s ease-out both; }
 }
-.dock-note { padding: 6px 14px; border-radius: 99px; background: #092d2bcc; color: var(--ivory); font-size: var(--small-text); font-weight: 700; }
+.dock-note { padding: 6px 14px; border-radius: 99px; background: #092d2bcc; color: var(--paper); font-size: var(--small-text); font-weight: 700; }
 .dock-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
 .dock-row .broadcast-caption { flex: 1 1 auto; text-align: left; white-space: normal; text-wrap: balance; }
 .dock-actions { display: flex; justify-content: center; flex-wrap: nowrap; gap: 12px; flex: none; }
@@ -282,7 +362,7 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   border-radius: 99px;
   background: #092d2bd9;
   border: 1px solid #ffce6577;
-  color: var(--gold-ui);
+  color: var(--gold);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -300,11 +380,12 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 /* 실시간 무대 하단 영역 정리 */
 .game-live:not(.solo-live) .stage-controls {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
-  background: transparent;
+  padding: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px #ffe6ad45, var(--panel-shadow);
   text-align: center;
 }
 .game-live:not(.solo-live) .stage-controls > * { max-width: 900px; }
@@ -323,7 +404,8 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   padding: clamp(46px, 4.5vw, 60px) clamp(44px, 4.5vw, 64px) clamp(40px, 4vw, 52px);
   border: 0;
   border-radius: 0;
-  background: transparent;
+  /* 스크롤 시에도 편지지 안쪽 배경은 팝업 전체를 채운다. */
+  background: linear-gradient(160deg, #fbfaf7, #f1efea) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
   box-shadow: none;
   color: var(--card-red);
   font-family: var(--card-serif);
@@ -388,11 +470,11 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   text-align: center;
   resize: none;
 }
-.card-editor textarea::placeholder { color: #c2999a; }
+.card-editor textarea::placeholder { color: #835053; }
 .card-editor textarea:focus-visible { outline: 0; background-image: repeating-linear-gradient(#0000 0 34px, #b3605c 34px 36px); }
 .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.card-meta p { color: #a0686b !important; font-size: var(--small-text) !important; text-align: left !important; }
-.card-count { font-size: var(--small-text); color: #a0686b; font-variant-numeric: tabular-nums; }
+.card-meta p { color: #804649 !important; font-size: var(--small-text) !important; text-align: left !important; }
+.card-count { font-size: var(--small-text); color: #804649; font-variant-numeric: tabular-nums; }
 .card-actions { display: grid; gap: 8px; margin-top: 4px; }
 .card-dialog .primary-action, .gift-dialog .primary-action {
   background: var(--card-red);
@@ -421,13 +503,13 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   line-height: 1.8;
   text-align: center;
 }
-.gift-dialog .unsealed-letter h2 { font-family: var(--card-serif); font-size: 14px; font-weight: 700; letter-spacing: .25em; color: #a0686b; margin-bottom: 8px; }
+.gift-dialog .unsealed-letter h2 { font-family: var(--card-serif); font-size: 14px; font-weight: 700; letter-spacing: .25em; color: #804649; margin-bottom: 8px; }
 .card-dialog .seal-scene p { color: var(--card-red); }
 
 /* 선물 상자: 클레이 이미지 */
 .gift-scene { gap: 14px; }
 .gift-art {
-  width: clamp(200px, 22vw, 260px);
+  width: min(100%, clamp(160px, 22vw, 260px));
   height: auto;
   min-height: 0;
   padding: 0;
@@ -455,26 +537,57 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 }
 @keyframes cast-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
+/* 방청석과 화면을 나눠 쓰는 태블릿에서도 이모지는 한 행에 모은다. */
+@media (min-width: 720px) and (max-width: 1024px) and (min-height: 481px) {
+  .game-live .stage-controls .actions { flex-basis: 100%; order: 2; }
+  .empathy-wrap .empathy-action { min-width: 150px; }
+}
+
 /* 좁은 화면 */
 @media (max-width: 719px) {
-  .game-live { --dock-h: clamp(140px, 26dvh, 190px); --actor-w: min(40cqw, 30dvh); }
-  .game-live .hn-stage figure .cast-actor { width: var(--actor-w); bottom: calc(var(--dock-h) + var(--actor-lift)); }
-  .game-live .hn-stage figcaption { bottom: calc(var(--dock-h) + 6px); }
-  .game-live.solo-live { --dock-h: clamp(190px, 32dvh, 230px); }
-  .game-live.solo-live .hn-stage figure:first-child { --actor-x: 28%; }
-  .game-live.solo-live .hn-stage figure:nth-child(2) { --actor-x: 72%; }
+  .game-live:has(.game-chat:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .game-live .game-chat {
+    grid-area: 1 / 1 / 4 / 2;
+    z-index: 5;
+  }
+  .game-live .stage-controls .actions { flex-basis: 100%; order: 2; }
+  .game-live .stage-controls .example-script { max-height: 12dvh; overflow: auto; font-size: 15px; padding: 6px 10px; }
+  .game-live .stage-controls .actions button { min-width: 44px; min-height: 44px; padding: 4px; }
+  .game-live .stage-controls button { min-height: 46px; padding: 8px; }
+  .game-live:not(.solo-live) .stage-controls { gap: 6px; padding: 8px; }
+  .empathy-wrap .empathy-action { min-width: 0; }
+  .game-live .stage-dock { max-height: 40dvh; }
+  .game-live .round-start { justify-content: center; }
+  .game-live .round-start .primary-action { width: 100%; }
+  .dock-row { flex-direction: column; gap: 8px; }
+  .dock-actions .primary-action { padding-inline: 6px; }
+  .game-live .stage-topic h2 { display: block; }
+  .game-live .stage-topic { max-height: 15dvh; overflow: auto; }
+  .game-shell { --game-top: 62px; }
   .hn-bubble { font-size: 15px; padding: 10px 14px; }
   .dock-actions { width: 100%; }
   .dock-actions .primary-action { flex: 1 1 140px; min-width: 0; }
   .broadcast-caption { font-size: 17px; padding: 10px 14px; }
-  .game-dialog h1 { padding-inline: 36px; }
+  .game-dialog h1 { padding-inline: 32px; }
+  .game-dialog[open] { padding: 22px 16px; gap: 12px; }
+  .game-dialog.card-dialog, .game-dialog.gift-dialog, .show-ending .farewell-card {
+    --r: 7px;
+    padding: 28px 22px;
+    width: min(100% - 24px, 520px);
+  }
+  .card-dialog h1::before, .gift-dialog h1::before, .show-ending .farewell-card h1::before { font-size: min(8vw, 42px); }
+  .card-meta { flex-wrap: wrap; }
+  .show-ending .farewell-card h1 { font-size: 22px; }
+  .show-ending .show-logo { height: min(13dvh, 115px); }
+  .gift-dialog .gift-art { width: min(100%, 185px); }
 }
 
 
 /* '반가워요!' 입장 인사: 로고처럼 크고 두꺼운 노란 글자 */
 .game-greeting {
-  top: 24%;
-  left: calc((100% - var(--chat-width, 0px) - 12px) / 2);
+  top: 0;
+  grid-area: 2 / 1;
+  left: 50%;
   translate: -50% 0;
   transform: none;
   z-index: 4;
@@ -482,8 +595,8 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--gold-ui);
-  font-size: clamp(64px, 7.5vw, 120px);
+  color: var(--gold);
+  font-size: clamp(16px, 5vw, 27px);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -.02em;
@@ -491,7 +604,7 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   pointer-events: none;
   -webkit-text-stroke: 3px #5a2a0c;
   paint-order: stroke fill;
-  text-shadow: 0 5px 0 #c77a1c, 0 9px 0 #5a2a0c, 0 18px 28px #1b0c04aa;
+  text-shadow: 0 2px 0 #c77a1c, 0 4px 0 #5a2a0c, 0 6px 10px #1b0c04aa;
 }
 @media (prefers-reduced-motion: no-preference) {
   .game-greeting { animation: greeting-pop 2.6s cubic-bezier(.2, .9, .3, 1.3) both; }
@@ -542,9 +655,9 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
   60% { opacity: 1; rotate: 2deg; }
   100% { opacity: 1; translate: 0 0; rotate: -1deg; scale: 1; }
 }
-
 /* 첫 화면: 소개 문구도 크리스마스 카드 배경에, 로고는 10% 크게 */
-.game-start .show-logo { height: clamp(132px, 36.3dvh, 407px); max-width: min(94vw, 836px); }
+.game-start { --logo-height: clamp(132px, 36.3dvh, 407px); }
+.game-start .show-logo { height: var(--logo-height); max-width: min(94vw, 836px); }
 .game-start .farewell-card {
   width: min(520px, 90vw);
   padding: clamp(18px, 2.6dvh, 28px) clamp(36px, 3.6vw, 52px) clamp(18px, 2.6dvh, 26px);
@@ -554,4 +667,50 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 .game-start .farewell-card h1::before { font-size: clamp(28px, 2.8vw, 40px); margin-bottom: 2px; }
 .game-start .farewell-card p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; }
 /* 로고 그림 아래 실제 여백(투명 영역 14.1% + 행 간격)의 절반만큼 카드를 끌어올린다 */
-.game-start .farewell-card { margin-top: calc(-.5 * (clamp(132px, 36.3dvh, 407px) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
+.game-start .farewell-card { margin-top: calc(-.5 * (var(--logo-height) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
+
+@media (max-width: 560px) {
+  .game-start { --logo-height: clamp(150px, calc(65dvh - 245px), 310px); }
+  .game-start .farewell-card { padding-inline: 26px; }
+  .game-start .farewell-card h1 { font-size: clamp(20px, 5.8vw, 26px); }
+}
+
+/* 상단 메뉴 아래부터 운영 화면을 배치한다. */
+.game-shell:has(.ops-page, .show-ticket) { padding: var(--game-top) var(--game-gap) 18px; }
+.game-shell .show-ticket, .game-shell .ops-page { margin-top: 8px; }
+.game-shell .show-ticket form { width: min(100%, 360px); }
+@media (max-height: 620px) {
+  .show-scene { gap: 4px; }
+  .game-start { --logo-height: min(20dvh, 120px); }
+  .show-ending .show-logo { height: min(16dvh, 100px); }
+  .show-scene .show-copy { padding-block: 4px; }
+  .show-scene .show-copy h1 { font-size: 22px; }
+  .show-scene .farewell-card { padding-block: 20px; gap: 4px; }
+  .show-scene .farewell-card h1::before { display: none; }
+  .show-scene .farewell-card .show-sign { margin: 0; padding-top: 4px; }
+  .game-dialog.card-dialog { padding-block: 18px; gap: 8px; }
+  .game-dialog.call-dialog, .game-dialog.call-dialog .speech-start { gap: 8px; }
+  .card-dialog .card-editor textarea { min-height: 108px; height: 108px; }
+  .card-dialog .card-editor { gap: 8px; }
+  .game-live .hn-bubble { font-size: 14px; padding: 4px 8px; }
+}
+@media (max-height: 480px) {
+  .game-start { --logo-height: 16dvh; }
+  .game-start .farewell-card { padding-block: 13px; }
+  .game-start .farewell-card h1 { font-size: 21px; }
+  .game-start .farewell-card p { line-height: 1.25; }
+  .show-scene { grid-template-rows: auto auto minmax(52px, 1fr) auto; padding-bottom: 10px; }
+  .show-actions .primary-action { min-height: 44px; padding-block: 5px; }
+  .game-live .hn-tag, .game-live .hn-clock { padding-block: 2px; }
+  .game-live .stage-controls, .game-live .stage-dock { max-height: 35dvh; }
+  .game-live:not(.solo-live) .stage-controls { padding: 6px; gap: 6px; }
+  .game-live .stage-controls .actions button, .game-live .stage-controls button { padding: 4px; min-width: 44px; min-height: 44px; }
+  .game-live .empathy-wrap .empathy-action { min-width: 104px; }
+  .game-live .hn-bubble { --bubble-w: min(550px, 94cqw); }
+  .game-live .stage-topic { padding: 4px 8px; }
+  .game-live .stage-topic h2 { font-size: 15px; }
+  .game-live .stage-topic { max-height: 48px; overflow: auto; }
+  .game-live .hn-stage figcaption { font-size: 12px; }
+  .game-live .hn-stage figure .cast-actor { bottom: 32px; }
+  .game-live .game-chat { grid-row: 1 / -1; }
+}
