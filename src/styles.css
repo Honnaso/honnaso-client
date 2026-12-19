@@ -15,3 +15,13 @@ button, input, textarea, .primary-action { padding: .55rem .75rem; }
 form { display: grid; gap: .5rem; margin: 1rem 0; max-width: 30rem; }
 form p { margin: 0; }
 .primary-action { display: inline-block; background: #15593f; color: white; border-radius: .35rem; font-weight: 700; }
+.reactions { position: fixed; inset: auto 1rem 1rem auto; display: flex; gap: .25rem; pointer-events: none; }
+.reactions span { animation: reaction-rise 1.5s ease-out forwards; font-size: 1.5rem; }
+@keyframes reaction-rise {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-7rem); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactions span { animation-name: reaction-fade; }
+}
+@keyframes reaction-fade { to { opacity: 0; } }
