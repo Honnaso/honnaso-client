@@ -1,0 +1,544 @@
+/* 혼나소 최종 UI 다듬기 (design/ui-final-minji)
+   기존 styles.css·game.css 위에 덮어쓰는 표현 전용 스타일. 동작 로직은 건드리지 않는다. */
+:root {
+  --dark-green: #092d2b;
+  --ivory: #fff5df;
+  --red: #b82833;
+  --gold-ui: #ffce65;
+  --text: #24241f;
+  --title-main: clamp(32px, 3.2vw, 48px);
+  --title-page: clamp(26px, 2.5vw, 36px);
+  --caption: clamp(18px, 1.6vw, 23px);
+  --body: clamp(16px, 1.25vw, 18px);
+  --small-text: clamp(13px, 1vw, 15px);
+}
+
+/* 공통 타이포 */
+h1, h2, h3, p, li, label, button, a, figcaption, summary { word-break: keep-all; }
+a { text-decoration: none; }
+
+/* 공통 버튼: hover·active·disabled 통일 */
+button, .primary-action, .secondary-action {
+  transition: transform .12s ease, filter .15s ease, box-shadow .15s ease, background-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled):hover, .primary-action:hover, .secondary-action:hover { filter: brightness(1.06); }
+button:not(:disabled):active, a.primary-action:active, a.secondary-action:active { transform: scale(.97); }
+button:disabled, button:disabled:hover { opacity: .5; cursor: not-allowed; filter: grayscale(.25); transform: none; }
+.primary-action, .secondary-action {
+  min-height: 56px;
+  padding: .7em 1.4em;
+  border-radius: 16px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 800;
+  text-align: center;
+}
+.primary-action { background: var(--red); color: var(--ivory); box-shadow: 0 4px 0 #7c1620; }
+.secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ivory);
+  color: var(--dark-green);
+  border: 2px solid #e2cfa3;
+}
+.gold-action { background: linear-gradient(#ffdb85, var(--gold-ui)); color: var(--text); box-shadow: 0 4px 0 #9a5a1c, 0 8px 26px #1b0c0480; }
+.ivory-action { background: var(--ivory); color: var(--text); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
+.empathy-action { position: relative; background: var(--red); color: var(--ivory); box-shadow: 0 4px 0 #7c1620; }
+.empathy-action[aria-pressed='true']:disabled { opacity: 1; filter: none; background: #8f1f28; cursor: default; }
+
+/* 화면 전환 fade */
+.route-fade { display: contents; }
+.route-fade > *, .game-dialog[open] { animation: ui-fade .26s ease-out both; }
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 상단 바: 좌측은 로고 이미지, 음악 버튼은 우측 상단 한 곳 */
+.game-brand { display: inline-flex; align-items: center; line-height: 0; }
+.game-brand img { height: clamp(34px, 5dvh, 46px); width: auto; filter: drop-shadow(0 2px 4px #190b0699); }
+.game-toolbar { min-height: 60px; }
+.music-switch { min-height: 38px; padding: 6px 14px; font-weight: 800; }
+body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
+.dialog-music { position: fixed; top: 11px; right: var(--game-gap, 16px); z-index: 5; }
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f1e2c0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* 팝업 */
+.game-dialog {
+  width: min(560px, calc(100vw - 24px));
+  border-radius: 28px;
+  padding: clamp(24px, 3vw, 40px);
+  background: linear-gradient(160deg, #fffaf0, var(--ivory) 55%, #f5e6c5);
+  color: var(--text);
+  text-align: center;
+  border: 2px solid #ffe7b1;
+}
+.game-dialog[open] { gap: 16px; justify-items: stretch; }
+.game-dialog h1 { font-size: var(--title-page); font-weight: 800; line-height: 1.25; padding-inline: 32px; text-wrap: balance; }
+.game-dialog p { font-size: var(--body); }
+.dialog-lead { color: #4b4a3f; }
+.dialog-note { font-size: var(--small-text) !important; color: #6b6556; }
+.game-dialog form { gap: 12px; }
+.game-dialog .primary-action { width: 100%; }
+.game-dialog [role='alert'] { color: var(--red); font-weight: 700; }
+
+/* 방 코드 입력 */
+.code-input {
+  min-height: 60px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  border: 2px solid #e2cfa3;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.entry-alt { display: grid; gap: 8px; padding-top: 16px; border-top: 1px dashed #d9c393; }
+.entry-alt p { font-size: var(--small-text); color: #6b6556; }
+.entry-rules { text-align: left; font-size: var(--small-text); color: #4b4a3f; background: #f6ead0; border-radius: 14px; padding: 10px 14px; }
+.entry-rules summary { font-weight: 800; }
+
+/* 첫 화면·엔딩 공통 무대 */
+.show-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: clamp(4px, 1.4dvh, 14px);
+  padding: clamp(52px, 7dvh, 72px) var(--game-gap, 16px) max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+  overflow: hidden;
+}
+.show-logo {
+  height: clamp(120px, 33dvh, 370px);
+  max-width: min(92vw, 760px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px #1b0c0466);
+}
+.show-copy { display: grid; gap: 6px; justify-items: center; color: var(--ivory); text-shadow: 0 2px 10px #120804, 0 0 2px #120804; }
+.show-copy h1 { font-size: var(--title-main); font-weight: 900; line-height: 1.2; overflow-wrap: normal; }
+.show-copy p { font-size: clamp(15px, 1.4vw, 20px); font-weight: 700; line-height: 1.45; }
+.show-sign { color: var(--gold-ui); font-size: var(--small-text) !important; }
+.show-lineup {
+  container-type: size;
+  width: min(96vw, 1180px);
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cast-count, 5), minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+}
+.show-lineup .cast-actor { width: min(100%, 100cqh); }
+.show-lineup .cast-actor[data-cast='santa'] { width: min(100%, 83cqh); } /* 산타 이미지는 세로가 더 길다 (1145×1374) */
+.show-lineup .cast-actor:nth-child(2n) { --idle-angle: 2deg; --idle-period: 2.8s; animation-delay: -.5s; }
+.show-lineup .cast-actor:nth-child(3n) { --idle-angle: -3deg; --idle-period: 3.6s; animation-delay: -1.25s; }
+.show-lineup .cast-actor:nth-child(5n) { --idle-period: 3.1s; animation-delay: -2s; }
+.show-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.show-actions .primary-action { width: clamp(220px, 18vw, 260px); min-height: 60px; font-size: clamp(17px, 1.4vw, 20px); }
+.game-start .primary-action { color: var(--text); border: 0; }
+.primary-action, .secondary-action, .game-start a.primary-action { text-shadow: none; } /* 기존 .game-start a 글자 그림자 제거 */
+.game-start .ivory-action, .show-scene .ivory-action { background: var(--ivory); box-shadow: 0 4px 0 #b59a68, 0 8px 26px #1b0c0480; }
+.show-copy { padding: 10px clamp(18px, 3vw, 36px); border-radius: 24px; background: radial-gradient(ellipse at center, #092d2bd0 0%, #092d2b99 55%, #092d2b00 78%); }
+.show-actions { margin-top: clamp(8px, 1.6dvh, 16px); }
+.show-scene[data-party] .show-lineup { padding-top: 12px; }
+@media (max-width: 560px) {
+  .show-actions { flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  .show-actions .primary-action { width: min(100%, 300px); min-height: 56px; }
+  .show-logo { height: clamp(100px, 24dvh, 240px); }
+}
+
+/* 엔딩: 단체 점프와 눈 */
+@media (prefers-reduced-motion: no-preference) {
+  .show-scene[data-party] .cast-actor { animation: party-hop 1.6s ease-in-out infinite; }
+  .show-scene[data-party] .cast-actor:nth-child(2n) { animation-delay: -.4s; }
+  .show-scene[data-party] .cast-actor:nth-child(3n) { animation-delay: -.8s; }
+  .show-scene[data-party] .cast-actor[data-cast='santa'] { animation-name: santa-sway; animation-duration: 1.2s; }
+  .show-snow { animation: snow-fall 9s linear infinite; }
+}
+@keyframes party-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-7%); } }
+@keyframes santa-sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+.show-snow {
+  position: absolute;
+  inset: -100% 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 60%, transparent 61%),
+    radial-gradient(2px 2px at 90px 120px, #fffe 60%, transparent 61%),
+    radial-gradient(4px 4px at 160px 60px, #fffc 60%, transparent 61%),
+    radial-gradient(2px 2px at 230px 170px, #fff 60%, transparent 61%),
+    radial-gradient(3px 3px at 300px 90px, #fffd 60%, transparent 61%);
+  background-size: 320px 220px;
+  opacity: .8;
+}
+@keyframes snow-fall { from { transform: translateY(0); } to { transform: translateY(50%); } }
+
+/* 무대: 캐릭터를 중앙 쪽으로, 네임택은 발 아래 */
+.hn-stage figure:not([data-ready]) figcaption, .hn-stage figure:not([data-ready]) .hn-bubble { opacity: 0; }
+.hn-stage figcaption { transition: opacity .2s ease; background: var(--ivory); color: var(--text); }
+/* 캐릭터 발 위치를 배경(stage.png 1672×941, cover, 세로 62% 기준)의 무대 바닥에 맞춘다.
+   바닥 뒤쪽 경계가 이미지 높이의 약 72%, 앞쪽 조명 테두리가 약 87%라서 발은 76.5% 지점에 둔다.
+   --floor는 무대 영역(.game-live, 아래 여백 8px) 바닥에서 발까지의 거리다. */
+.game-live { --floor: calc(38vh - 8.16vw - 8px); --actor-w: min(26cqw, 36dvh); }
+@media (max-aspect-ratio: 1672/941) { .game-live { --floor: calc(23.5vh - 8px); } }
+.game-live .hn-stage figure .cast-actor { width: var(--actor-w); bottom: var(--floor); }
+.game-live .hn-stage figcaption { bottom: calc(var(--floor) - 40px); font-size: clamp(14px, 1.3vw, 18px); padding: .1em 1em; }
+.game-live .hn-stage figure:first-child { --actor-x: 27%; }
+.game-live .hn-stage figure:nth-child(2) { --actor-x: 52%; }
+.game-live.solo-live .hn-stage figure:first-child { --actor-x: 36%; }
+.game-live.solo-live .hn-stage figure:nth-child(2) { --actor-x: 64%; }
+.game-live.solo-live[data-phase='opening'] .hn-stage figure:first-child { --actor-x: 50%; }
+
+/* 산타 말풍선 */
+.hn-bubble {
+  --bubble-w: min(360px, 82cqw);
+  position: absolute;
+  z-index: 2;
+  left: clamp(calc(var(--bubble-w) / 2 + 6px), var(--actor-x), calc(100% - var(--bubble-w) / 2 - 6px));
+  bottom: calc(var(--floor, 160px) + var(--actor-w, 30cqw) * 1.1);
+  width: var(--bubble-w);
+  translate: -50% 0;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: var(--ivory);
+  color: var(--text);
+  font-size: clamp(16px, 1.45vw, 21px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  box-shadow: 0 6px 0 #c7a868, 0 12px 28px #1b0c0466;
+}
+.hn-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  translate: -50% 0;
+  border: 10px solid transparent;
+  border-top: 16px solid var(--ivory);
+  border-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hn-bubble { animation: bubble-pop .28s cubic-bezier(.2, .9, .3, 1.3) both; }
+}
+@keyframes bubble-pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+
+/* 하단 자막·버튼 영역 */
+.stage-dock {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: min(100%, 1060px);
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.broadcast-caption {
+  width: 100%;
+  max-width: 900px;
+  padding: 12px 22px;
+  border-radius: 18px;
+  background: #092d2bd9;
+  color: var(--ivory);
+  font-size: var(--caption);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: pre-line;
+  text-align: center;
+  box-shadow: 0 8px 24px #05141366;
+}
+.broadcast-caption strong { color: var(--gold-ui); margin-right: .5em; }
+@media (prefers-reduced-motion: no-preference) {
+  .broadcast-caption { animation: ui-fade .25s ease-out both; }
+}
+.dock-note { padding: 6px 14px; border-radius: 99px; background: #092d2bcc; color: var(--ivory); font-size: var(--small-text); font-weight: 700; }
+.dock-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+.dock-row .broadcast-caption { flex: 1 1 auto; text-align: left; white-space: normal; text-wrap: balance; }
+.dock-actions { display: flex; justify-content: center; flex-wrap: nowrap; gap: 12px; flex: none; }
+.dock-actions .primary-action { min-width: 220px; min-height: 58px; }
+.solo-badge {
+  position: fixed;
+  z-index: 3;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #092d2bd9;
+  border: 1px solid #ffce6577;
+  color: var(--gold-ui);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+/* 하트 애니메이션 */
+.heart-burst { position: absolute; left: 50%; top: 0; translate: -50% 0; color: #ff6b78; font-size: 1.6rem; pointer-events: none; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .heart-burst { animation: heart-rise .9s ease-out both; }
+}
+@keyframes heart-rise { from { opacity: 1; transform: translateY(0) scale(.8); } to { opacity: 0; transform: translateY(-70px) scale(1.4); } }
+.hn-stage [data-motion='cheer'] { animation: hn-hop .35s ease-out; }
+@keyframes hn-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-15px); } }
+
+/* 실시간 무대 하단 영역 정리 */
+.game-live:not(.solo-live) .stage-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: transparent;
+  text-align: center;
+}
+.game-live:not(.solo-live) .stage-controls > * { max-width: 900px; }
+.game-live .stage-controls .actions { justify-content: center; }
+.empathy-wrap { display: grid; justify-items: center; gap: 6px; }
+.empathy-wrap .empathy-action { min-width: 220px; }
+
+/* 크리스마스 카드 팝업 (TMI 카드 작성, 선물·편지)
+   짙은 빨강 배경 위에 우표처럼 가장자리가 오목한 흰 수채화지, 엠보싱 'Merry Christmas', 붉은 세리프 글씨 */
+.card-dialog, .gift-dialog, .farewell-card {
+  --r: 11px;
+  --card-red: #7a1018;
+  --card-serif: 'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif KR', 'Batang', serif;
+  --card-script: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive;
+  width: min(640px, calc(100vw - 48px));
+  padding: clamp(46px, 4.5vw, 60px) clamp(44px, 4.5vw, 64px) clamp(40px, 4vw, 52px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--card-red);
+  font-family: var(--card-serif);
+}
+.card-dialog::before, .gift-dialog::before, .farewell-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #fbfaf7, #f1efea);
+  -webkit-mask:
+    radial-gradient(circle at center, #0000 calc(var(--r) - .5px), #000 var(--r)) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
+  mask:
+    radial-gradient(circle at center, #0000 calc(var(--r) - .5px), #000 var(--r)) calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
+}
+.card-dialog::backdrop, .gift-dialog::backdrop {
+  background:
+    repeating-linear-gradient(90deg, #0000 0 3px, #00000010 3px 4px),
+    #5e0a0fe6;
+}
+.card-dialog h1, .gift-dialog h1 {
+  font-family: var(--card-serif);
+  font-size: clamp(24px, 2.2vw, 31px);
+  font-weight: 700;
+  color: var(--card-red);
+  letter-spacing: -.01em;
+  padding-inline: 0;
+  text-wrap: pretty;
+}
+.card-dialog h1::before, .gift-dialog h1::before, .farewell-card h1::before {
+  content: 'Merry Christmas';
+  display: block;
+  white-space: nowrap;
+  margin-bottom: 10px;
+  font-family: var(--card-script);
+  font-size: clamp(44px, 4.6vw, 64px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: #eeebe5;
+  text-shadow: -1px -1px 0 #ffffff, 1px 1px 1px #bdb6ab, 2px 2px 4px #d6d0c6;
+}
+.card-dialog .dialog-lead, .gift-dialog .dialog-lead { color: #8e3a40; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; }
+.card-dialog .dialog-close, .gift-dialog .dialog-close { top: 26px; right: 26px; background: #ece7df; color: var(--card-red); }
+.card-dialog .stationery { border: 0; box-shadow: none; background: none; padding: 0; }
+.card-editor { width: 100%; gap: 12px; }
+.card-editor textarea {
+  min-height: 140px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(#0000 0 34px, #d9b2ae 34px 36px);
+  line-height: 36px;
+  padding: 0 6px;
+  font-family: var(--card-serif);
+  font-size: clamp(17px, 1.35vw, 19px);
+  color: #5a0c12;
+  text-align: center;
+  resize: none;
+}
+.card-editor textarea::placeholder { color: #c2999a; }
+.card-editor textarea:focus-visible { outline: 0; background-image: repeating-linear-gradient(#0000 0 34px, #b3605c 34px 36px); }
+.card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card-meta p { color: #a0686b !important; font-size: var(--small-text) !important; text-align: left !important; }
+.card-count { font-size: var(--small-text); color: #a0686b; font-variant-numeric: tabular-nums; }
+.card-actions { display: grid; gap: 8px; margin-top: 4px; }
+.card-dialog .primary-action, .gift-dialog .primary-action {
+  background: var(--card-red);
+  color: #fbf6ee;
+  box-shadow: 0 4px 0 #4a080d;
+  font-family: var(--font);
+}
+.card-dialog .secondary-action, .gift-dialog .secondary-action {
+  min-height: 48px;
+  background: transparent;
+  border: 1.5px solid #7a101840;
+  color: var(--card-red);
+  font-family: var(--font);
+}
+.gift-dialog .envelope-button { background: transparent; border: 1.5px dashed #7a101850; color: var(--card-red); font-family: var(--font); }
+.gift-dialog .unsealed-letter {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #7a101826;
+  border-bottom: 1px solid #7a101826;
+  border-radius: 0;
+  padding: 18px 6px;
+  color: #5a0c12;
+  font-family: var(--card-serif);
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.8;
+  text-align: center;
+}
+.gift-dialog .unsealed-letter h2 { font-family: var(--card-serif); font-size: 14px; font-weight: 700; letter-spacing: .25em; color: #a0686b; margin-bottom: 8px; }
+.card-dialog .seal-scene p { color: var(--card-red); }
+
+/* 선물 상자: 클레이 이미지 */
+.gift-scene { gap: 14px; }
+.gift-art {
+  width: clamp(200px, 22vw, 260px);
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.gift-art:disabled { opacity: 1; filter: none; cursor: default; }
+.gift-clay { position: relative; z-index: 1; display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px #5a2b0d44); }
+.gift-art .gift-letter { z-index: 2; top: 40%; }
+@media (prefers-reduced-motion: no-preference) {
+  .gift-scene:not([data-opening='true']) .gift-clay { animation: gift-wiggle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .gift-scene[data-opening='true'] .gift-clay { animation: gift-open .8s ease-out both; transform-origin: 50% 90%; }
+}
+@keyframes gift-wiggle { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -4deg; } 82% { rotate: 4deg; } 88% { rotate: -2deg; } }
+@keyframes gift-open { 0% { scale: 1; } 30% { scale: 1.08 .92; } 60% { scale: .96 1.06; } 100% { scale: 1; opacity: .9; } }
+
+/* 편지 */
+.envelope-button { background: #fffaf0; border: 2px dashed #e2cfa3; padding: 18px; }
+.unsealed-letter { font-size: var(--body); text-align: left; line-height: 1.6; }
+
+/* 캐릭터 대기 모션: 위치 transform을 건드리지 않도록 translate만 쓴다 */
+@media (prefers-reduced-motion: no-preference) {
+  .cast-actor[data-motion='breathe'] { animation: cast-float var(--idle-period, 3s) ease-in-out infinite; }
+}
+@keyframes cast-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* 좁은 화면 */
+@media (max-width: 719px) {
+  .game-live { --dock-h: clamp(140px, 26dvh, 190px); --actor-w: min(40cqw, 30dvh); }
+  .game-live .hn-stage figure .cast-actor { width: var(--actor-w); bottom: calc(var(--dock-h) + var(--actor-lift)); }
+  .game-live .hn-stage figcaption { bottom: calc(var(--dock-h) + 6px); }
+  .game-live.solo-live { --dock-h: clamp(190px, 32dvh, 230px); }
+  .game-live.solo-live .hn-stage figure:first-child { --actor-x: 28%; }
+  .game-live.solo-live .hn-stage figure:nth-child(2) { --actor-x: 72%; }
+  .hn-bubble { font-size: 15px; padding: 10px 14px; }
+  .dock-actions { width: 100%; }
+  .dock-actions .primary-action { flex: 1 1 140px; min-width: 0; }
+  .broadcast-caption { font-size: 17px; padding: 10px 14px; }
+  .game-dialog h1 { padding-inline: 36px; }
+}
+
+
+/* '반가워요!' 입장 인사: 로고처럼 크고 두꺼운 노란 글자 */
+.game-greeting {
+  top: 24%;
+  left: calc((100% - var(--chat-width, 0px) - 12px) / 2);
+  translate: -50% 0;
+  transform: none;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--gold-ui);
+  font-size: clamp(64px, 7.5vw, 120px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-text-stroke: 3px #5a2a0c;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #c77a1c, 0 9px 0 #5a2a0c, 0 18px 28px #1b0c04aa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game-greeting { animation: greeting-pop 2.6s cubic-bezier(.2, .9, .3, 1.3) both; }
+}
+@keyframes greeting-pop {
+  0% { opacity: 0; scale: .3; rotate: -8deg; }
+  14% { opacity: 1; scale: 1.12; rotate: 3deg; }
+  22% { scale: .96; rotate: -2deg; }
+  30%, 82% { opacity: 1; scale: 1; rotate: 0deg; }
+  100% { opacity: 0; scale: 1.05; translate: -50% -20px; }
+}
+
+/* 엔딩: 산타의 마지막 인사를 크리스마스 카드로 전달 */
+.show-ending .show-logo { height: clamp(90px, 15dvh, 150px); }
+.farewell-card {
+  position: relative;
+  isolation: isolate;
+  width: min(560px, 90vw);
+  padding: clamp(30px, 4dvh, 44px) clamp(44px, 4vw, 60px) clamp(28px, 3.6dvh, 40px);
+  display: grid;
+  gap: clamp(6px, 1.2dvh, 12px);
+  justify-items: center;
+  text-align: center;
+}
+.farewell-card h1 {
+  font-family: var(--card-serif);
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--card-red);
+  overflow-wrap: normal;
+}
+.farewell-card h1::before { font-size: clamp(40px, 4.2vw, 58px); margin-bottom: clamp(4px, 1dvh, 10px); }
+.farewell-card p { font-family: var(--card-serif); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; color: #8e3a40; }
+.farewell-card .show-sign {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #7a101826;
+  color: var(--card-red);
+  font-size: clamp(15px, 1.15vw, 17px) !important;
+  font-style: italic;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .farewell-card { animation: card-deliver .9s cubic-bezier(.2, .8, .25, 1.15) .2s both; }
+}
+@keyframes card-deliver {
+  0% { opacity: 0; translate: 0 60px; rotate: -6deg; scale: .85; }
+  60% { opacity: 1; rotate: 2deg; }
+  100% { opacity: 1; translate: 0 0; rotate: -1deg; scale: 1; }
+}

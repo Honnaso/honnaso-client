@@ -10,12 +10,11 @@ export function GiftBox({ open }: { open: () => void }) {
   }, [opening, open])
 
   return <div className="gift-scene" data-opening={opening}>
-    <div className="gift-art" aria-hidden="true">
-      <span className="gift-base" />
+    <button type="button" className="gift-art" aria-label="선물 상자 열기" disabled={opening} onClick={() => setOpening(true)}>
+      <img className="gift-clay" src="/honnaso/props/gift.png" alt="" />
       <span className="envelope gift-letter first"><i /><b /></span>
       <span className="envelope gift-letter second"><i /><b /></span>
-      <span className="gift-lid" />
-    </div>
+    </button>
     <button type="button" className="primary-action" disabled={opening} onClick={() => setOpening(true)}>
       {opening ? '선물 여는 중' : '선물 열기'}
     </button>

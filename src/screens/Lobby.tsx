@@ -34,8 +34,8 @@ export function Lobby() {
   if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
 
   if (self && room?.phase === 'lobby' && !cardFinished && (sealing || !self.cardSubmitted)) {
-    return <GameDialog title="나의 TMI" className="card-dialog">
-      <p>오늘의 공감왕에게 익명으로 전달돼요.</p>
+    return <GameDialog title="당신의 TMI를 알려주시오!" className="card-dialog">
+      <p className="dialog-lead">오늘의 공감왕에게 익명으로 전달될<br />크리스마스 카드를 작성해 주세요.</p>
       <CardEditor submit={submitCard} onSealed={finishCard} error={card.error} />
     </GameDialog>
   }
