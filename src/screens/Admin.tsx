@@ -1,3 +1,4 @@
+import { HostControls } from './HostControls'
 import { useState, type FormEvent } from 'react'
 import { roomError, useRoom } from '../room/RoomProvider'
 import { mockMode } from '../config'
@@ -29,7 +30,7 @@ export function Admin() {
 
   return <section>
     <h1>운영</h1>
-    {isHost ? <p>운영자로 입장했어요.</p> : <form onSubmit={authenticate}>
+    {isHost ? <HostControls /> : <form onSubmit={authenticate}>
       <label htmlFor="operator-room">방 코드</label>
       <input id="operator-room" name="roomCode" required />
       <label htmlFor="operator-key">운영자 키</label>

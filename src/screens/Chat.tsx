@@ -4,10 +4,12 @@ import { useRoom } from '../room/RoomProvider'
 import { useAction } from '../room/useAction'
 
 export function Chat() {
-  const { socket, connected, self, request } = useRoom()
+  const { socket, connected, self, request, room } = useRoom()
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [text, setText] = useState('')
   const action = useAction()
+  const moderation = useAction()
+  const host = room?.participants.some(({ id, isHost }) => id === self?.participantId && isHost)
   useEffect(() => {
     if (!socket || !self?.participantId) return
     const add = (message: ChatMessage) => setMessages((previous) => [...previous.filter((item) => item.id !== message.id).slice(-99), message])
@@ -33,7 +35,10 @@ export function Chat() {
 
   return <aside aria-label="채팅">
     <h2>채팅</h2>
-    <ul role="log">{messages.map((message) => <li key={message.id}><strong>{message.nickname}</strong> {message.text}</li>)}</ul>
+    <ul role="log">{messages.map((message) => <li key={message.id}><strong>{message.nickname}</strong> {message.text}{host && <button type="button" disabled={moderation.busy || !connected}
+      onClick={() => void moderation.run(() => request('host:command', { type: 'hide_message', messageId: message.id }))}>
+      숨기기</button>}</li>)}</ul>
+    {moderation.error && <p role="alert">{moderation.error}</p>}
     <form onSubmit={submit}>
       <label htmlFor="chat-text">메시지</label>
       <input id="chat-text" value={text} onChange={(event) => setText(event.target.value)} maxLength={LIMITS.chatMaxLength} disabled={action.busy} />
