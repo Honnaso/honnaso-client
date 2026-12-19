@@ -12,6 +12,7 @@ type Request = <K extends keyof ClientToServerEvents>(
 type RoomContextValue = {
   room: PublicState | null
   self: SelfState | null
+  receivedAt: number
   connected: boolean
   sound: boolean
   enableSound: () => void
@@ -26,6 +27,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
   const [socket, setSocket] = useState<RoomSocket | null>(null)
   const [room, setRoom] = useState<PublicState | null>(null)
   const [self, setSelf] = useState<SelfState | null>(null)
+  const [receivedAt, setReceivedAt] = useState(0)
+  const latestRev = useRef(-1)
   const [connected, setConnected] = useState(false)
   const [sound, setSound] = useState(false)
   const session = useRef<JoinRequest | null>(null)
@@ -52,11 +55,17 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       })
     })
     client.on('disconnect', () => {
+      latestRev.current = -1
       setConnected(false)
       setRoom(null)
       setSelf(null)
     })
-    client.on('room:state', (next) => setRoom((current) => current && current.rev > next.rev ? current : next))
+    client.on('room:state', (next) => {
+      if (next.rev <= latestRev.current) return
+      latestRev.current = next.rev
+      setReceivedAt(Date.now())
+      setRoom(next)
+    })
     client.on('self:state', setSelf)
     setSocket(client)
     client.connect()
@@ -83,7 +92,9 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     }
     const ack = await request('room:join', payload)
     if (ack.ok) {
-      session.current = { ...payload, sessionToken: ack.data.sessionToken }
+      session.current = payload.mode === 'live'
+        ? { mode: 'live', roomCode: payload.roomCode, sessionToken: ack.data.sessionToken }
+        : { mode: 'solo', sessionToken: ack.data.sessionToken }
       setSelf(ack.data)
     }
     return ack
@@ -100,7 +111,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     setSound(true)
   }
 
-  return <RoomContext.Provider value={{ room, self, socket, connected: mockMode || connected, sound, enableSound, join, request }}>{children}</RoomContext.Provider>
+  return <RoomContext.Provider value={{ room, self, socket, receivedAt, connected: mockMode || connected, sound, enableSound, join, request }}>{children}</RoomContext.Provider>
 }
 
 export function useRoom() {
