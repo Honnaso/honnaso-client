@@ -9,6 +9,7 @@ import { GameDialog } from './GameDialog'
 import { RewardEnvelopes } from './RewardEnvelopes'
 import { ShowScene } from './ShowScene'
 import { useGameMusic } from '../voice/GameMusic'
+import { SoloChat, SoloReactions, type AudienceCue } from './SoloAudience'
 
 type DemoPhase = 'opening' | 'script' | 'empathy' | 'card' | 'finale' | 'ended'
 type Speaker = 'santa' | 'penguin'
@@ -34,6 +35,7 @@ export function Solo() {
   const [opened, setOpened] = useState(false)
   const [read, setRead] = useState(false)
   const [jump, setJump] = useState(false)
+  const [chatOpen, setChatOpen] = useState(true)
   const jumpTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(jumpTimer.current), [])
 
@@ -84,11 +86,16 @@ export function Solo() {
     else setPhase('empathy')
   }
 
+  function hop() {
+    window.clearTimeout(jumpTimer.current)
+    setJump(true)
+    jumpTimer.current = window.setTimeout(() => setJump(false), 520)
+  }
+
   function cheer() {
     if (empathy) return
     setEmpathy(true)
-    setJump(true)
-    jumpTimer.current = window.setTimeout(() => setJump(false), 520)
+    hop()
   }
 
   function restart() {
@@ -107,13 +114,20 @@ export function Solo() {
       : current?.who === 'santa' ? current.text
       : phase === 'empathy' && empathy ? empathyReply : null
     const subtitle = current?.who === 'penguin' ? current.text : null
-    return <section className="game-live solo-live" data-phase={phase}>
+    const cue: AudienceCue = phase === 'script' ? `line-${line}` as AudienceCue : phase === 'empathy' ? (empathy ? 'empathy-sent' : 'empathy') : 'opening'
+    return <section className="game-live solo-live" data-phase={phase} data-chat={chatOpen || undefined}>
       <h1 className="sr-only">혼자 체험</h1>
       {badge}
       <HonnasoStage cast="penguin" nickname="펭귄" status={phase === 'empathy' ? '공감 시간' : phase === 'script' ? '● ON AIR' : '오프닝'}
         active={talking === 'santa' ? 'santa' : talking === 'penguin' ? 'speaker' : 'none'}
         cheer={jump} santaLine={santaLine} hideSpeaker={phase === 'opening'} />
+      {!chatOpen && <button className="chat-open" type="button" aria-expanded={false} aria-controls="solo-chat" onClick={() => setChatOpen(true)}>방청석</button>}
+      <div className="game-chat" id="solo-chat" hidden={!chatOpen}>
+        <button className="chat-close" type="button" aria-label="방청석 닫기" aria-controls="solo-chat" onClick={() => setChatOpen(false)}>×</button>
+        <SoloChat cue={cue} />
+      </div>
       <div className="stage-dock">
+        <SoloReactions cue={cue} onReaction={hop} />
         {phase === 'opening' && <p className="dock-note">마이크 없이 참여할 수 있는 체험 모드예요.</p>}
         {phase === 'empathy' && <p className="dock-note">{empathy ? '공감이 펭귄에게 전달됐어요.' : '펭귄의 이야기에 공감했다면 하트를 눌러 주세요.'}</p>}
         <div className="dock-row">

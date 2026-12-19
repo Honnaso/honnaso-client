@@ -555,3 +555,84 @@ body:has(dialog[open]) .game-toolbar .music-switch { visibility: hidden; }
 .game-start .farewell-card p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; }
 /* 로고 그림 아래 실제 여백(투명 영역 14.1% + 행 간격)의 절반만큼 카드를 끌어올린다 */
 .game-start .farewell-card { margin-top: calc(-.5 * (clamp(132px, 36.3dvh, 407px) * .141 + clamp(4px, 1.4dvh, 14px)) - 5px); }
+
+/* 첫 화면: 캐릭터를 가운데로 모아 빈틈을 원래의 절반으로 (겹칠 때는 가운데가 앞) */
+.game-start .show-lineup { display: flex; justify-content: center; align-items: flex-end; }
+.game-start .show-lineup .cast-actor {
+  /* 원래 한 칸(20cqw) 간격에서 캐릭터 몸(그림 폭의 약 64%) 사이 빈틈을 절반으로 줄인다 */
+  --w: min(100cqh, 20cqw);
+  flex: none;
+  width: var(--w);
+  margin-inline: calc(5cqw - var(--w) * .34);
+}
+.game-start .show-lineup .cast-actor:nth-child(1),
+.game-start .show-lineup .cast-actor:nth-child(5) { z-index: 1; }
+.game-start .show-lineup .cast-actor:nth-child(2),
+.game-start .show-lineup .cast-actor:nth-child(4) { z-index: 2; }
+.game-start .show-lineup .cast-actor:nth-child(3) { z-index: 3; }
+
+/* 첫 화면·엔딩 카드의 'Merry Christmas'는 흰 엠보싱 대신 잘 보이는 초록 */
+.farewell-card h1::before {
+  color: #1f6b47;
+  text-shadow: 0 1px 0 #ffffffcc, 0 2px 4px #0d3a2533;
+}
+
+/* 혼자 체험 방청석: 실시간 무대처럼 오른쪽 채팅, 무대와 하단 영역은 왼쪽으로 */
+.game-live.solo-live[data-chat] .stage-dock {
+  left: calc((100% - var(--chat-width) - 12px) / 2);
+  width: min(calc(100% - var(--chat-width) - 12px), 1060px);
+}
+.game-live.solo-live[data-chat] .hn-stage figure:first-child { --actor-x: 27%; }
+.game-live.solo-live[data-chat] .hn-stage figure:nth-child(2) { --actor-x: 52%; }
+.game-live.solo-live[data-chat][data-phase='opening'] .hn-stage figure:first-child { --actor-x: 40%; }
+.game-live.solo-live[data-chat] .hn-stage .hn-clock { right: calc(var(--chat-width) + 12px); }
+.solo-chat li[data-mine] strong { color: var(--card-red, #a42b36); }
+.solo-chat li[data-mine] p { font-weight: 700; }
+
+/* 혼자 체험 이모지 리액션 */
+.solo-emoji {
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #092d2bcc;
+  box-shadow: 0 6px 18px #05141355;
+}
+.solo-emoji button {
+  min-height: 44px;
+  padding: 0 .45em;
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1;
+  transition: transform .12s ease-out;
+}
+.solo-emoji button:hover:not(:disabled) { transform: translateY(-3px) scale(1.15); }
+.solo-emoji button:active:not(:disabled) { transform: scale(.92); }
+.solo-emoji button:disabled { opacity: .55; }
+.solo-reaction-float {
+  position: absolute;
+  z-index: 3;
+  left: 52%;
+  bottom: calc(var(--floor, 160px) + var(--actor-w, 20vw) * .75);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.solo-live:not([data-chat]) .solo-reaction-float { left: 64%; }
+.solo-reaction-float span {
+  position: absolute;
+  left: var(--drift, 0px);
+  bottom: 0;
+  font-size: 34px;
+  filter: drop-shadow(0 3px 4px #05141366);
+  animation: solo-float 1.8s ease-out forwards;
+}
+@keyframes solo-float {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-190px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solo-reaction-float span { animation: reaction-fade 1.2s ease-out forwards; }
+}
