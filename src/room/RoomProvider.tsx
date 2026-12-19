@@ -143,7 +143,6 @@ export function roomError(code: ErrorCode) {
   if (code === 'invalid_code') return '방 코드를 확인해 주세요.'
   if (code === 'room_full') return '방이 가득 찼어요.'
   if (code === 'filtered') return '실명이나 연락처 등 개인정보를 빼 주세요.'
-  if (code === 'queue_full') return '발표 신청이 가득 찼어요.'
   if (code === 'wrong_phase' || code === 'stale_turn') return '이 요청을 보낼 수 있는 시간이 지났어요.'
   if (code === 'duplicate') return '이미 보냈어요.'
   return '요청을 처리할 수 없어요.'

@@ -5,7 +5,7 @@ import { App } from './App'
 
 test.each([
   ['/', '혼나소'],
-  ['/lobby', '대기·신청'],
+  ['/lobby', '대기실'],
   ['/stage', '무대'],
   ['/results', '결과'],
   ['/solo', '혼자 체험'],
