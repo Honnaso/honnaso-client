@@ -5,6 +5,7 @@ import { VoicePreview } from '../voice/VoicePreview'
 import { useAction } from '../room/useAction'
 import { CardEditor } from './CardEditor'
 import { CastLineup } from './CastLineup'
+import { HomeScene } from './HomeScene'
 import { SantaCaption } from './Santa'
 
 export function Lobby() {
@@ -26,10 +27,8 @@ export function Lobby() {
   if (room?.phase === 'finale' || room?.phase === 'ended') return <Navigate to="/results" replace />
 
   if (self && socket && room?.phase === 'lobby' && !self.cardSubmitted && !skipped) {
-    return <section className="show-ticket">
-      <p className="ticket-label">01 / SECRET CARD</p>
-      <h1>나만 아는 TMI 한 줄</h1>
-      <p>오늘의 공감왕에게 익명으로 도착해요.</p>
+    return <section className="card-stage">
+      <HomeScene />
       <CardEditor submit={(text) => void card.run(() => request('card:submit', { text }))}
         skip={() => setSkipped(true)} busy={card.busy || !connected} error={card.error} />
     </section>

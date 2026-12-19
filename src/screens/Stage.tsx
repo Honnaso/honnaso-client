@@ -55,16 +55,20 @@ export function Stage() {
     <SantaCaption />
   </section>
 
-  return <section className="live-grid">
-    <div className="live-main">
-      <p className="show-eyebrow">✦　오늘의 주제</p>
-      <h1>{stage?.topic?.text ?? '무대'}</h1>
-      {!stage && <p>아직 발표자가 없어요.</p>}
-      <HonnasoStage cast={castFor(speaker?.character)}
+  return <section className="stage-full">
+      <HonnasoStage full cast={castFor(speaker?.character)}
         nickname={speaker ? speaker.nickname + (speaker.isExample ? ' (예시)' : '') : '발표 대기'}
         clock={speaking || empathy ? stageClock(remaining) : undefined}
         status={empathy ? '공감 마감 중' : speaking ? '● ON AIR' : '발표 대기'}
         active={santaSpeaking ? 'santa' : 'none'} cheer={cheer} />
+      <div className="stage-top">
+        <Chat />
+        <div className="stage-topic">
+          <p className="show-eyebrow">✦　오늘의 주제</p>
+          <h1>{stage?.topic?.text ?? '무대'}</h1>
+          {!stage && <p>아직 발표자가 없어요.</p>}
+        </div>
+      </div>
       <div className="stage-controls">
         <SantaCaption />
         {mine && speaking && <>
@@ -77,7 +81,5 @@ export function Stage() {
         <StopRequest />
         {action.error && <p role="alert">{action.error}</p>}
       </div>
-    </div>
-    <Chat />
   </section>
 }

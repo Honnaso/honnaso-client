@@ -6,6 +6,7 @@ import { GiftBox } from './GiftBox'
 import { useRoom } from '../room/RoomProvider'
 import { speakKorean } from '../voice/speech'
 import { CardEditor } from './CardEditor'
+import { HomeScene } from './HomeScene'
 
 type DemoPhase = 'lobby' | 'speaking' | 'empathy' | 'card' | 'finale' | 'ended'
 
@@ -32,9 +33,29 @@ export function Solo() {
   }
 
   const onStage = phase === 'speaking' || phase === 'empathy'
-  return <section className={onStage ? 'solo-live' : 'show-ticket'}>
-    <p className={onStage ? 'show-eyebrow' : 'ticket-label'}>혼자 체험</p>
-    <h1>{phase === 'lobby' ? '혼자 체험' : onStage ? '펭귄의 예시 발표' : phase === 'card' ? '나만 아는 TMI 한 줄' : phase === 'ended' ? '오늘도 혼자서 잘 놀았소!' : opened ? '나만 보는 크리스마스 카드 (예시)' : '선물 박스 (예시)'}</h1>
+  if (phase === 'card') return <section className="card-stage">
+    <HomeScene />
+    <CardEditor submit={() => { setSentCard(true); setPhase('finale') }} skip={() => setPhase('finale')} />
+  </section>
+  if (onStage) return <section className="stage-full">
+    <HonnasoStage full cast="penguin" nickname="펭귄 (예시)" status={phase === 'empathy' ? '공감 시간' : '예시 발표'}
+      active={exampleSpeaking ? 'speaker' : 'none'} cheer={phase === 'empathy' && empathy} />
+    <div className="stage-top">
+      <div className="stage-topic"><p className="show-eyebrow">혼자 체험</p><h1>펭귄의 예시 발표</h1></div>
+    </div>
+    <div className="stage-controls solo-controls">
+      <blockquote>{example}</blockquote>
+      {phase === 'speaking'
+        ? <button type="button" onClick={() => setPhase('empathy')}>다 들었어요</button>
+        : <div className="actions">
+            <button type="button" disabled={empathy} onClick={() => setEmpathy(true)}>{empathy ? '공감했어요' : '공감하기'}</button>
+            <button type="button" onClick={() => setPhase('card')}>카드로 이동</button>
+          </div>}
+    </div>
+  </section>
+  return <section className="show-ticket">
+    <p className="ticket-label">혼자 체험</p>
+    <h1>{phase === 'lobby' ? '혼자 체험' : phase === 'ended' ? '오늘도 혼자서 잘 놀았소!' : opened ? '나만 보는 크리스마스 카드 (예시)' : '선물 박스 (예시)'}</h1>
     {phase === 'lobby' && <>
       <p>마이크 없이도 예시 발표를 보며 공감과 카드를 체험할 수 있어요.</p>
       <CastLineup />
@@ -43,21 +64,6 @@ export function Solo() {
         <button type="button" className="primary-action" onClick={() => setPhase('speaking')}>예시 발표 보기</button>
       </div>
     </>}
-    {(phase === 'speaking' || phase === 'empathy') && <>
-      <HonnasoStage cast="penguin" nickname="펭귄 (예시)" status={phase === 'empathy' ? '공감 시간' : '예시 발표'}
-        active={exampleSpeaking ? 'speaker' : 'none'} cheer={phase === 'empathy' && empathy} />
-      <blockquote>{example}</blockquote>
-      {phase === 'speaking'
-        ? <button type="button" onClick={() => setPhase('empathy')}>다 들었어요</button>
-        : <div className="actions">
-            <button type="button" disabled={empathy} onClick={() => setEmpathy(true)}>{empathy ? '공감했어요' : '공감하기'}</button>
-            <button type="button" onClick={() => setPhase('card')}>카드로 이동</button>
-          </div>}
-    </>}
-    {phase === 'card' && <CardEditor
-      submit={() => { setSentCard(true); setPhase('finale') }}
-      skip={() => setPhase('finale')}
-    />}
     {phase === 'finale' && <>
       <p>{sentCard ? '카드 작성 체험을 마쳤어요.' : '카드 작성을 건너뛰었어요.'}</p>
       {opened ? <>

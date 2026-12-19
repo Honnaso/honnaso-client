@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { roomError, useRoom } from '../room/RoomProvider'
-import { CastLineup } from './CastLineup'
+import { HomeScene } from './HomeScene'
 import { mockMode } from '../config'
 
 export function Home() {
@@ -27,21 +27,17 @@ export function Home() {
     }
   }
 
-  return <section className="home-grid">
-    <div>
-      <div className="home-stage hn-stage">
-        <img className="hn-logo" src="/honnaso/honnaso-logo-2x.png" alt="" />
-        <CastLineup />
-      </div>
+  return <section className="home-full">
+    <HomeScene>
       <ul className="home-features">
         <li>✦　방 코드로 함께</li><li>목소리는 변조해서</li><li>공감왕에게 선물을</li>
       </ul>
-      <p>시작할 때 모인 최대 5명을 무작위로 호명해요. 다른 사람 차례엔 채팅과 공감으로!</p>
-    </div>
+    </HomeScene>
     <div className="home-ticket">
     <p className="ticket-label">CHRISTMAS SPECIAL ✦</p>
     <h1><span className="sr-only">혼나소 </span>오늘은 내가<br />주인공이소!</h1>
     <p>당당한 솔로 선배 산타가 진행하는<br />5인 크리스마스 토크쇼</p>
+    <p className="home-note">시작할 때 모인 최대 5명을 무작위로 호명해요. 다른 사람 차례엔 채팅과 공감으로!</p>
     <Link className="primary-action" to="/solo">혼자 체험하기</Link>
     <form onSubmit={enter}>
       <label className="sr-only" htmlFor="room-code">방 코드</label>
