@@ -1,3 +1,4 @@
+import { Encore } from './Encore'
 import { StopRequest } from './StopRequest'
 import { Reactions } from './Reactions'
 import { Navigate } from 'react-router-dom'
@@ -37,6 +38,7 @@ export function Stage() {
     <Chat />
     <Reactions />
     <StopRequest />
+    <Encore />
     <Empathy />
     {action.error && <p role="alert">{action.error}</p>}
   </section>
